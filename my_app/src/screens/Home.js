@@ -12,14 +12,11 @@ export default function Home() {
 
   const loadData = async () => {
     try {
-      let response = await fetch(`${API_BASE_URL}/foodData`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      let data = await response.json();
+      const response = await fetch(`${API_BASE_URL}/foodData`);
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`);
+      }
+      const data = await response.json();
       setFoodItem(data[0]);
       setFoodCat(data[1]);
     } catch (error) {
@@ -30,11 +27,6 @@ export default function Home() {
   useEffect(() => {
     loadData();
   }, []);
-
-  useEffect(() => {
-    console.log("Food Categories:", foodCat);
-    console.log("Food Items:", foodItem);
-  }, [foodCat, foodItem]);
 
   return (
     <div>
