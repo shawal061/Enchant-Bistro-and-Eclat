@@ -1,0 +1,97 @@
+# On every push to main: run CI, deploy to Render, wait until the new
+# version is live, then delete branches that are already merged into main.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    steps:
+      - name: Trigger Render deploy
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL secret is not set; skipping deploy (see TODO-OWNER.md)."
+            exit 0
+          fi
+          curl -fsS -X POST "${DEPLOY_HOOK}&ref=${GITHUB_SHA}"
+
+      - name: Wait for the new version to go live
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$APP_URL" ]; then
+            echo "::warning::APP_URL variable or deploy hook not set; not waiting for the deploy."
+            exit 0
+          fi
+          # Render reports the running commit on /api/health
+          for attempt in $(seq 1 60); do
+            commit=$(curl -fsS "${APP_URL%/}/api/health" | jq -r '.commit // empty' || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then
+              echo "Live: $commit"
+              exit 0
+            fi
+            echo "Waiting for $GITHUB_SHA (live: ${commit:-unknown})..."
+            sleep 20
+          done
+          echo "::error::The new version did not go live within 20 minutes."
+          exit 1
+
+  cleanup-branches:
+    # Runs after a successful (or skipped) deploy
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Delete branches already merged into main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Branches still used by an open pull request (as head or base)
+          in_use=$(gh pr list --state open --limit 200 --json headRefName,baseRefName \
+            --jq '.[] | .headRefName, .baseRefName' | sort -u)
+
+          # Delete a branch only if its pull request was merged and nothing
+          # was pushed to it afterwards (its tip is still the merged commit).
+          gh pr list --state merged --limit 200 --json headRefName,headRefOid \
+            --jq '.[] | "\(.headRefName) \(.headRefOid)"' | sort -u |
+          while read -r branch sha; do
+            [ "$branch" = "main" ] && continue
+            tip=$(git rev-parse -q --verify "refs/remotes/origin/$branch" || true)
+            [ -z "$tip" ] && continue # already deleted
+            if echo "$in_use" | grep -qxF "$branch"; then
+              echo "Keeping $branch (used by an open pull request)"
+            elif [ "$tip" != "$sha" ]; then
+              echo "Keeping $branch (has commits after its pull request was merged)"
+            else
+              echo "Deleting merged branch $branch"
+              git push origin --delete "$branch"
+            fi
+          done
