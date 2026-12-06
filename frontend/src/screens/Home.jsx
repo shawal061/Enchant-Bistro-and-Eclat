@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./../components/Navbar";
 import Footer from "../components/Footer";
 import Cards from "../components/Cards";
@@ -43,7 +43,7 @@ export default function Home() {
                     .filter(
                       (item) =>
                         item.CategoryName === data.CategoryName &&
-                        item.name.toLowerCase().includes(search.toLowerCase())
+                        item.name.toLowerCase().includes(search.toLowerCase()),
                     )
                     .map((filterItems) => (
                       <div key={filterItems._id} className="col-12 col-md-6 col-lg-3">

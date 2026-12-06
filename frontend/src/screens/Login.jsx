@@ -1,23 +1,24 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
 
-export default function Signup() {
+export default function Login() {
   // Container Style with Gradient Background
   const containerStyle = {
     display: "flex",
-    flexDirection: "row",
+    flexDirection: "row", // Align items in a row
     justifyContent: "space-between",
     alignItems: "center",
     height: "100vh",
     padding: "0 5%",
     background: "linear-gradient(135deg, #FF6F00, #D32F2F)", // Orange to Red Gradient
-    color: "#333",
+    color: "#333", // Neutral text color for both sections
     fontFamily: "'Roboto', sans-serif",
-    overflow: "hidden",
+    overflow: "hidden", // Prevent scrolling issues
   };
 
+  // Left Section Style
   const leftSectionStyle = {
     width: "45%",
     color: "#fff",
@@ -26,61 +27,68 @@ export default function Signup() {
     lineHeight: "1.6",
   };
 
+  // Form Container Style with Box Shadow, Padding, and Margin
   const formContainerStyle = {
-    width: "450px",
-    padding: "10px",
+    width: "450px", // Adjusted width for consistency
+    padding: "10px", // Adjusted padding for consistency
     borderRadius: "12px",
     backgroundColor: "#fff",
     boxShadow: "0 6px 12px rgba(0, 0, 0, 0.2)",
     transition: "transform 0.3s ease, box-shadow 0.3s ease",
-    marginTop: "25px",
-    marginBottom: "25px",
+    marginTop: "25px", // Space from top
+    marginBottom: "25px", // Space from bottom
   };
 
+  // Hover Effect for Form Container
   const formContainerHoverStyle = {
     transform: "scale(1.03)",
     boxShadow: "0 12px 24px rgba(0, 0, 0, 0.3)",
   };
 
+  // Label Style
   const labelStyle = {
-    marginBottom: "6px",
+    marginBottom: "6px", // Reduced margin
     marginLeft: "10px",
     fontWeight: "500",
-    fontSize: "15px",
+    fontSize: "15px", // Smaller font size
   };
 
+  // Input Style
   const inputStyle = {
     borderRadius: "8px",
     border: "1px solid #ddd",
-    padding: "10px",
-    fontSize: "14px",
-    marginBottom: "12px",
+    padding: "10px", // Reduced padding
+    fontSize: "14px", // Smaller font size
+    marginBottom: "12px", // Reduced margin
     marginLeft: "10px",
     width: "95%",
     boxSizing: "border-box",
     transition: "border-color 0.3s ease",
   };
 
+  // Button Style
   const buttonStyle = {
     backgroundColor: "#28a745",
     border: "none",
     color: "#fff",
-    padding: "10px",
+    padding: "10px", // Reduced padding
     borderRadius: "8px",
     cursor: "pointer",
-    fontSize: "14px",
+    fontSize: "14px", // Smaller font size
     transition: "background-color 0.3s ease",
     width: "100%",
   };
 
+  // Button Hover Effect
   const buttonHoverStyle = {
     backgroundColor: "#218838",
   };
 
+  // Link Style
   const linkStyle = {
     color: "#007bff",
     textDecoration: "none",
-    fontSize: "14px",
+    fontSize: "14px", // Smaller font size
   };
 
   // State for Button Hover Effect
@@ -88,23 +96,22 @@ export default function Signup() {
 
   // State for Form Data
   const [credentials, setcredentials] = useState({
-    name: "",
     email: "",
     password: "",
-    location: "",
   });
 
   let navigate = useNavigate();
   const { setUser } = useAuth();
 
+  // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const json = await api("/createuser", { method: "POST", body: credentials });
-      setUser(json.user); // new accounts are logged in straight away
+      const json = await api("/loginuser", { method: "POST", body: credentials });
+      setUser(json.user); // the session cookie was set by the server
       navigate("/");
     } catch (error) {
-      alert(error.message); // e.g. which password rule failed
+      alert(error.message);
     }
   };
 
@@ -117,15 +124,14 @@ export default function Signup() {
     <div style={containerStyle}>
       {/* Left Section with Restaurant Info */}
       <div style={leftSectionStyle}>
-        <h1>Welcome to Enchanté Bistro and Eclat</h1>
+        <h1>Welcome Back!</h1>
         <p>
-          Enjoy our carefully curated dishes and exclusive services. Our passion
-          for fine dining ensures that your experience is always memorable. Sign
-          up now to stay updated on our latest offers and events.
+          Sign in to access your account and enjoy our exclusive services. If you are a new user,
+          please register to explore our offerings.
         </p>
       </div>
 
-      {/* Form Container */}
+      {/* Form Container with Hover Effect */}
       <div
         style={{
           ...formContainerStyle,
@@ -135,30 +141,17 @@ export default function Signup() {
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
           <Link to="/">
             <img
-              src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+              src="/logo/Clear Logo.png"
               alt="Logo"
               className="navbar-brand"
-              style={{ maxWidth: "100px", maxHeight: "100px" }}
+              style={{ maxWidth: "100px", maxHeight: "100px" }} // Smaller logo
             />
           </Link>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="name" style={labelStyle}>
-              Username
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              name="name"
-              value={credentials.name}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <div className="form-group">
             <label htmlFor="email" style={labelStyle}>
-              Email
+              Email address
             </label>
             <input
               type="email"
@@ -180,22 +173,6 @@ export default function Signup() {
               value={credentials.password}
               onChange={onChange}
               style={inputStyle}
-              minLength={8}
-              autoComplete="new-password"
-            />
-            <small className="text-muted">At least 8 characters, with a letter and a number.</small>
-          </div>
-          <div className="form-group">
-            <label htmlFor="location" style={labelStyle}>
-              Address
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              name="location"
-              value={credentials.location}
-              onChange={onChange}
-              style={inputStyle}
             />
           </div>
           <button
@@ -208,8 +185,8 @@ export default function Signup() {
             Submit
           </button>
           <div style={{ textAlign: "center", marginTop: "15px" }}>
-            <Link to="/login" style={linkStyle}>
-              Already a user?
+            <Link to="/signup" style={linkStyle}>
+              New user?
             </Link>
           </div>
         </form>
