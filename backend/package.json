@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "enchante-bistro-backend",
   "version": "1.0.0",
   "description": "API for Enchanté Bistro & Eclat",
   "main": "index.js",
