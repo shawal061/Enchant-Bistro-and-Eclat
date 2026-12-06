@@ -126,7 +126,8 @@ export default function Login() {
       <div style={leftSectionStyle}>
         <h1>Welcome Back!</h1>
         <p>
-          Sign in to access your account and enjoy our exclusive services. If you are a new user, please register to explore our offerings.
+          Sign in to access your account and enjoy our exclusive services. If you are a new user,
+          please register to explore our offerings.
         </p>
       </div>
 

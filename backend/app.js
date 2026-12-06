@@ -1,52 +1,56 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const config = require('./config');
-const { createLimiters } = require('./middleware/rateLimit');
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
+const config = require("./config");
+const { createLimiters } = require("./middleware/rateLimit");
 
 // Builds the Express app without connecting to the database or listening,
 // so tests can create their own.
 function createApp({ rateLimits } = {}) {
-    const app = express();
-    app.set('trust proxy', config.trustProxy);
+  const app = express();
+  app.set("trust proxy", config.trustProxy);
 
-    const { authLimiter, apiLimiter } = createLimiters(rateLimits);
+  const { authLimiter, apiLimiter } = createLimiters(rateLimits);
 
-    app.use(helmet());
-    app.use(cors({
-        origin: config.clientOrigins,
-        credentials: true, // allow the session cookie
-        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-        allowedHeaders: ['Content-Type'],
-    }));
-    app.use(express.json({ limit: '100kb' }));
-    app.use(cookieParser());
-    app.use('/api', apiLimiter);
-    app.use(['/api/loginuser', '/api/createuser'], authLimiter);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: config.clientOrigins,
+      credentials: true, // allow the session cookie
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+      allowedHeaders: ["Content-Type"],
+    }),
+  );
+  app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
+  app.use("/api", apiLimiter);
+  app.use(["/api/loginuser", "/api/createuser"], authLimiter);
 
-    app.get('/api/health', (req, res) => {
-        res.json({ status: 'ok' });
-    });
+  app.get("/api/health", (req, res) => {
+    res.json({ status: "ok" });
+  });
 
-    app.use('/api', require('./routes/auth'));
-    app.use('/api', require('./routes/DisplayData'));
-    app.use('/api', require('./routes/OrderAPI'));
-    app.use('/api/admin', require('./routes/admin'));
+  app.use("/api", require("./routes/auth"));
+  app.use("/api", require("./routes/DisplayData"));
+  app.use("/api", require("./routes/OrderAPI"));
+  app.use("/api/admin", require("./routes/admin"));
 
-    // Unknown routes
-    app.use((req, res) => {
-        res.status(404).json({ success: false, message: 'Not found' });
-    });
+  // Unknown routes
+  app.use((req, res) => {
+    res.status(404).json({ success: false, message: "Not found" });
+  });
 
-    // Anything thrown and not handled in a route
-    // eslint-disable-next-line no-unused-vars
-    app.use((err, req, res, next) => {
-        console.error(err);
-        res.status(err.status || 500).json({ success: false, message: err.expose ? err.message : 'Server Error' });
-    });
+  // Anything thrown and not handled in a route
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    console.error(err);
+    res
+      .status(err.status || 500)
+      .json({ success: false, message: err.expose ? err.message : "Server Error" });
+  });
 
-    return app;
+  return app;
 }
 
 module.exports = { createApp };

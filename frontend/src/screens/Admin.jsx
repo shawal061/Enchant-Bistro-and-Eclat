@@ -5,19 +5,30 @@ import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
 import { STATUS_LABELS, STATUS_STYLES } from "../orderStatus";
 
-const EMPTY_ITEM = { CategoryName: "", name: "", img: "", description: "", sizes: [{ size: "regular", price: "" }] };
+const EMPTY_ITEM = {
+  CategoryName: "",
+  name: "",
+  img: "",
+  description: "",
+  sizes: [{ size: "regular", price: "" }],
+};
 
 // Menu items store prices as options: [{ half: "130", full: "220" }]
 const toForm = (item) => ({
   ...item,
-  sizes: Object.entries((item.options && item.options[0]) || {}).map(([size, price]) => ({ size, price })),
+  sizes: Object.entries((item.options && item.options[0]) || {}).map(([size, price]) => ({
+    size,
+    price,
+  })),
 });
 const toPayload = ({ CategoryName, name, img, description, sizes }) => ({
   CategoryName,
   name,
   img,
   description,
-  options: [Object.fromEntries(sizes.filter((s) => s.size.trim()).map((s) => [s.size.trim(), s.price]))],
+  options: [
+    Object.fromEntries(sizes.filter((s) => s.size.trim()).map((s) => [s.size.trim(), s.price])),
+  ],
 });
 
 function OrdersTab({ onError }) {
@@ -41,8 +52,13 @@ function OrdersTab({ onError }) {
 
   const changeStatus = async (orderId, status) => {
     try {
-      const { order } = await api(`/admin/orders/${orderId}/status`, { method: "PATCH", body: { status } });
-      setOrders((current) => current.map((o) => (o._id === orderId ? { ...o, status: order.status } : o)));
+      const { order } = await api(`/admin/orders/${orderId}/status`, {
+        method: "PATCH",
+        body: { status },
+      });
+      setOrders((current) =>
+        current.map((o) => (o._id === orderId ? { ...o, status: order.status } : o)),
+      );
     } catch (error) {
       onError(error.message);
     }
@@ -52,10 +68,17 @@ function OrdersTab({ onError }) {
 
   return (
     <>
-      <Form.Select className="my-3" style={{ maxWidth: 260 }} value={filter} onChange={(e) => setFilter(e.target.value)}>
+      <Form.Select
+        className="my-3"
+        style={{ maxWidth: 260 }}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      >
         <option value="">All statuses</option>
         {statuses.map((s) => (
-          <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
+          <option key={s} value={s}>
+            {STATUS_LABELS[s] || s}
+          </option>
         ))}
       </Form.Select>
       {orders.length === 0 ? (
@@ -78,11 +101,15 @@ function OrdersTab({ onError }) {
                 <td>{new Date(order.date).toLocaleString()}</td>
                 <td>
                   {order.userId ? order.userId.name : "(deleted user)"}
-                  <div className="small text-muted">{order.phone} {order.email}</div>
+                  <div className="small text-muted">
+                    {order.phone} {order.email}
+                  </div>
                 </td>
                 <td>
                   {order.items.map((item, i) => (
-                    <div key={i}>{item.qty} × {item.name} ({item.size})</div>
+                    <div key={i}>
+                      {item.qty} × {item.name} ({item.size})
+                    </div>
                   ))}
                 </td>
                 <td>${order.totalPrice}</td>
@@ -91,10 +118,16 @@ function OrdersTab({ onError }) {
                   <Badge bg={STATUS_STYLES[order.status || "placed"]} className="mb-1">
                     {STATUS_LABELS[order.status || "placed"]}
                   </Badge>
-                  <Form.Select size="sm" value={order.status || "placed"} onChange={(e) => changeStatus(order._id, e.target.value)}
-                    aria-label="Change status">
+                  <Form.Select
+                    size="sm"
+                    value={order.status || "placed"}
+                    onChange={(e) => changeStatus(order._id, e.target.value)}
+                    aria-label="Change status"
+                  >
                     {statuses.map((s) => (
-                      <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
+                      <option key={s} value={s}>
+                        {STATUS_LABELS[s] || s}
+                      </option>
                     ))}
                   </Form.Select>
                 </td>
@@ -167,7 +200,11 @@ function MenuTab({ onError }) {
 
   return (
     <>
-      <Button className="my-3" variant="success" onClick={() => setEditing({ ...EMPTY_ITEM, sizes: [...EMPTY_ITEM.sizes] })}>
+      <Button
+        className="my-3"
+        variant="success"
+        onClick={() => setEditing({ ...EMPTY_ITEM, sizes: [...EMPTY_ITEM.sizes] })}
+      >
         Add menu item
       </Button>
       <Table responsive hover size="sm">
@@ -185,11 +222,22 @@ function MenuTab({ onError }) {
               <td>{item.name}</td>
               <td>{item.CategoryName}</td>
               <td>
-                {Object.entries((item.options && item.options[0]) || {}).map(([size, price]) => `${size}: $${price}`).join(", ")}
+                {Object.entries((item.options && item.options[0]) || {})
+                  .map(([size, price]) => `${size}: $${price}`)
+                  .join(", ")}
               </td>
               <td className="text-end text-nowrap">
-                <Button size="sm" variant="outline-primary" className="me-2" onClick={() => setEditing(toForm(item))}>Edit</Button>
-                <Button size="sm" variant="outline-danger" onClick={() => remove(item)}>Delete</Button>
+                <Button
+                  size="sm"
+                  variant="outline-primary"
+                  className="me-2"
+                  onClick={() => setEditing(toForm(item))}
+                >
+                  Edit
+                </Button>
+                <Button size="sm" variant="outline-danger" onClick={() => remove(item)}>
+                  Delete
+                </Button>
               </td>
             </tr>
           ))}
@@ -205,45 +253,93 @@ function MenuTab({ onError }) {
             <Modal.Body>
               <Form.Group className="mb-3" controlId="item-name">
                 <Form.Label>Name</Form.Label>
-                <Form.Control required value={editing.name} onChange={(e) => setField("name", e.target.value)} />
+                <Form.Control
+                  required
+                  value={editing.name}
+                  onChange={(e) => setField("name", e.target.value)}
+                />
               </Form.Group>
               <Form.Group className="mb-3" controlId="item-category">
                 <Form.Label>Category</Form.Label>
-                <Form.Control required list="category-list" value={editing.CategoryName}
-                  onChange={(e) => setField("CategoryName", e.target.value)} />
+                <Form.Control
+                  required
+                  list="category-list"
+                  value={editing.CategoryName}
+                  onChange={(e) => setField("CategoryName", e.target.value)}
+                />
                 <datalist id="category-list">
-                  {categories.map((c) => <option key={c} value={c} />)}
+                  {categories.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
                 </datalist>
                 <Form.Text>Pick an existing category or type a new one.</Form.Text>
               </Form.Group>
               <Form.Group className="mb-3" controlId="item-img">
                 <Form.Label>Image URL</Form.Label>
-                <Form.Control type="url" value={editing.img} onChange={(e) => setField("img", e.target.value)} />
+                <Form.Control
+                  type="url"
+                  value={editing.img}
+                  onChange={(e) => setField("img", e.target.value)}
+                />
               </Form.Group>
               <Form.Group className="mb-3" controlId="item-description">
                 <Form.Label>Description</Form.Label>
-                <Form.Control as="textarea" rows={3} value={editing.description}
-                  onChange={(e) => setField("description", e.target.value)} />
+                <Form.Control
+                  as="textarea"
+                  rows={3}
+                  value={editing.description}
+                  onChange={(e) => setField("description", e.target.value)}
+                />
               </Form.Group>
               <Form.Label>Sizes and prices</Form.Label>
               {editing.sizes.map((s, i) => (
                 <div className="d-flex gap-2 mb-2" key={i}>
-                  <Form.Control placeholder="Size (e.g. half)" value={s.size} required
-                    onChange={(e) => setSize(i, "size", e.target.value)} aria-label="Size" />
-                  <Form.Control placeholder="Price" type="number" min="0" step="1" value={s.price} required
-                    onChange={(e) => setSize(i, "price", e.target.value)} aria-label="Price" />
-                  <Button variant="outline-danger" disabled={editing.sizes.length === 1}
-                    onClick={() => setField("sizes", editing.sizes.filter((_, j) => j !== i))}>×</Button>
+                  <Form.Control
+                    placeholder="Size (e.g. half)"
+                    value={s.size}
+                    required
+                    onChange={(e) => setSize(i, "size", e.target.value)}
+                    aria-label="Size"
+                  />
+                  <Form.Control
+                    placeholder="Price"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={s.price}
+                    required
+                    onChange={(e) => setSize(i, "price", e.target.value)}
+                    aria-label="Price"
+                  />
+                  <Button
+                    variant="outline-danger"
+                    disabled={editing.sizes.length === 1}
+                    onClick={() =>
+                      setField(
+                        "sizes",
+                        editing.sizes.filter((_, j) => j !== i),
+                      )
+                    }
+                  >
+                    ×
+                  </Button>
                 </div>
               ))}
-              <Button size="sm" variant="outline-secondary"
-                onClick={() => setField("sizes", [...editing.sizes, { size: "", price: "" }])}>
+              <Button
+                size="sm"
+                variant="outline-secondary"
+                onClick={() => setField("sizes", [...editing.sizes, { size: "", price: "" }])}
+              >
                 Add size
               </Button>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
-              <Button type="submit" variant="success" disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+              <Button variant="secondary" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="success" disabled={saving}>
+                {saving ? "Saving..." : "Save"}
+              </Button>
             </Modal.Footer>
           </Form>
         )}
@@ -280,7 +376,11 @@ export default function Admin() {
         </Link>
         <h2 className="ms-3 mb-0">Admin</h2>
       </div>
-      {error && <Alert variant="danger" dismissible onClose={() => setError("")}>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" dismissible onClose={() => setError("")}>
+          {error}
+        </Alert>
+      )}
       <Tabs defaultActiveKey="orders" className="mb-2">
         <Tab eventKey="orders" title="Orders">
           <OrdersTab onError={setError} />

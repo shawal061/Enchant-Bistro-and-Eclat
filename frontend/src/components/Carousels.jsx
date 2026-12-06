@@ -1,4 +1,4 @@
-import '../css/searchbar.css';
+import "../css/searchbar.css";
 
 export default function Carousels({ search, setSearch }) {
   return (
@@ -10,7 +10,6 @@ export default function Carousels({ search, setSearch }) {
         style={{ objectFit: "cover !important" }}
       >
         <div className="carousel-inner" id="carousel">
-
           {/* Carousel Image 1 */}
           <div className="carousel-item active">
             <img
@@ -61,7 +60,6 @@ export default function Carousels({ search, setSearch }) {
             />
           </div>
           {/* Add more carousel items if needed */}
-
         </div>
 
         {/* Search Bar */}

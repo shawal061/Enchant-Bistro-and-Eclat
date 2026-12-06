@@ -119,9 +119,9 @@ export default function Signup() {
       <div style={leftSectionStyle}>
         <h1>Welcome to Enchanté Bistro and Eclat</h1>
         <p>
-          Enjoy our carefully curated dishes and exclusive services. Our passion
-          for fine dining ensures that your experience is always memorable. Sign
-          up now to stay updated on our latest offers and events.
+          Enjoy our carefully curated dishes and exclusive services. Our passion for fine dining
+          ensures that your experience is always memorable. Sign up now to stay updated on our
+          latest offers and events.
         </p>
       </div>
 

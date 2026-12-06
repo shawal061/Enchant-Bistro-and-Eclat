@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from './ContextReducer';
+import { useCart } from "./ContextReducer";
 
-import { useAuth } from './AuthContext';
+import { useAuth } from "./AuthContext";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -14,13 +14,15 @@ export default function Navbar() {
   };
 
   // Proud of myself :')
-  const cartLength = useCart().length
-
+  const cartLength = useCart().length;
 
   return (
     <>
       {/* A Navbar is chosen from bootstrap templates */}
-      <nav className="navbar navbar-expand-lg navbar-dark sticky-top bg-white" style={{ zIndex: 1000 }}>
+      <nav
+        className="navbar navbar-expand-lg navbar-dark sticky-top bg-white"
+        style={{ zIndex: 1000 }}
+      >
         <div className="container-fluid">
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
@@ -34,7 +36,7 @@ export default function Navbar() {
                   />
                 </Link>
               </li>
-              <Link to="/" style={{ textDecoration: 'none', color: 'black' }}>
+              <Link to="/" style={{ textDecoration: "none", color: "black" }}>
                 <li className="nav-item mt-2">
                   Welcome to
                   <br />
@@ -45,9 +47,13 @@ export default function Navbar() {
               </Link>
             </ul>
 
-            {user
-              ? <span className="mx-5 fs-5">Welcome <strong>{user.name}</strong>!</span>
-              : ""}
+            {user ? (
+              <span className="mx-5 fs-5">
+                Welcome <strong>{user.name}</strong>!
+              </span>
+            ) : (
+              ""
+            )}
 
             {!user ? (
               <div className="d-flex">
@@ -62,9 +68,13 @@ export default function Navbar() {
             ) : (
               <div>
                 {user.isAdmin && (
-                  <Link to="/admin" className="btn bg-white text-primary mx-2">Admin</Link>
+                  <Link to="/admin" className="btn bg-white text-primary mx-2">
+                    Admin
+                  </Link>
                 )}
-                <Link to="/order-history" className="btn bg-white text-success mx-2">Order History</Link>
+                <Link to="/order-history" className="btn bg-white text-success mx-2">
+                  Order History
+                </Link>
                 <Link to="/cart" className="btn bg-white text-success mx-2">
                   My Cart {""}
                   <span className="badge badge-pill badge-primary text-success">{cartLength}</span>
