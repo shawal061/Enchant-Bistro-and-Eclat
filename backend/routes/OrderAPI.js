@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Order = require('../models/Order');
-const requireAuth = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 const { priceItems, PricingError } = require('../utils/pricing');
 
 // Validates the address, prices the items from the menu and saves the order

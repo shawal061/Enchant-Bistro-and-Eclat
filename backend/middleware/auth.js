@@ -1,17 +1,20 @@
 const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
 
-// Verifies the `authToken` header and puts the logged-in user on req.user.
-module.exports = function requireAuth(req, res, next) {
-    const token = req.header('authToken');
+const COOKIE_NAME = 'token';
+
+// Verifies the httpOnly session cookie and puts the logged-in user on req.user.
+function requireAuth(req, res, next) {
+    const token = req.cookies && req.cookies[COOKIE_NAME];
     if (!token) {
-        return res.status(401).json({ success: false, message: 'Unauthorized access' });
+        return res.status(401).json({ success: false, message: 'Please log in.' });
     }
     try {
-        const decoded = jwt.verify(token, jwtSecret);
-        req.user = decoded.user;
+        req.user = jwt.verify(token, jwtSecret).user;
         return next();
     } catch (error) {
-        return res.status(401).json({ success: false, message: 'Invalid or expired session. Please log in again.' });
+        return res.status(401).json({ success: false, message: 'Your session has expired. Please log in again.' });
     }
-};
+}
+
+module.exports = { requireAuth, COOKIE_NAME };
