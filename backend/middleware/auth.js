@@ -12,7 +12,7 @@ function requireAuth(req, res, next) {
     try {
         req.user = jwt.verify(token, jwtSecret).user;
         return next();
-    } catch (error) {
+    } catch {
         return res.status(401).json({ success: false, message: 'Your session has expired. Please log in again.' });
     }
 }

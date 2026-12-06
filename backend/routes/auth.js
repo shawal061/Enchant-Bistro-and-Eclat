@@ -6,7 +6,6 @@ const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const config = require('../config');
 const { requireAuth, COOKIE_NAME } = require('../middleware/auth');
-const { authLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -36,7 +35,7 @@ function setSessionCookie(res, user) {
     });
 }
 
-router.post('/createuser', authLimiter, [
+router.post('/createuser', [
     body('name').trim().isLength({ min: 3, max: 60 }).withMessage('Name must be 3 to 60 characters.'),
     body('location').trim().notEmpty().withMessage('Location is required.'),
     body('email').trim().isEmail().withMessage('Enter a valid email address.').toLowerCase(),
@@ -69,7 +68,7 @@ router.post('/createuser', authLimiter, [
     }
 });
 
-router.post('/loginuser', authLimiter, [
+router.post('/loginuser', [
     body('email').trim().isEmail().withMessage('Enter a valid email address.').toLowerCase(),
     body('password').notEmpty().withMessage('Enter your password.'),
 ], async (req, res) => {
