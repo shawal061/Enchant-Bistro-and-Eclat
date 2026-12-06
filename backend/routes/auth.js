@@ -22,7 +22,12 @@ function sendValidationErrors(req, res) {
 }
 
 function publicUser(user) {
-  return { id: String(user._id || user.id), name: user.name, isAdmin: Boolean(user.isAdmin) };
+  return {
+    id: String(user._id || user.id),
+    name: user.name,
+    email: user.email,
+    isAdmin: Boolean(user.isAdmin),
+  };
 }
 
 function setSessionCookie(res, user) {

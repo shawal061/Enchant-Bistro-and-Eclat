@@ -1,0 +1,30 @@
+// Brand tokens, taken from the logo: navy ink, saffron and burnt orange.
+$ink: #1e2b3c;
+$ink-soft: #3a475a;
+$saffron: #e59a1f;
+$saffron-strong: #c97f0b;
+$saffron-soft: #fcefd9;
+$chili: #b4441b;
+$paper: #fafaf8;
+$surface: #ffffff;
+$line: #e4e2dc;
+$muted: #5c6673;
+$success: #1f7a4d;
+$danger: #b42318;
+
+$font-display: "Young Serif", Georgia, "Times New Roman", serif;
+$font-body:
+  "Figtree Variable",
+  "Figtree",
+  system-ui,
+  -apple-system,
+  "Segoe UI",
+  Roboto,
+  sans-serif;
+
+// Radius by role, not one value everywhere
+$radius-control: 0.5rem; // inputs, small buttons
+$radius-surface: 0.875rem; // dish rows, panels
+$radius-sheet: 1.25rem; // dialogs, bottom sheets
+
+$header-height: 4rem;

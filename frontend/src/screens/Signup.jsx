@@ -1,219 +1,148 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Alert } from "react-bootstrap";
+import { Check, Circle } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
+import { useToast } from "../components/ToastContext";
+import AuthLayout from "../components/AuthLayout";
+import PasswordInput from "../components/PasswordInput";
+
+// Same rules as the server (backend/routes/auth.js)
+const PASSWORD_RULES = [
+  { label: "At least 8 characters", test: (p) => p.length >= 8 },
+  { label: "A letter", test: (p) => /[A-Za-z]/.test(p) },
+  { label: "A number", test: (p) => /\d/.test(p) },
+];
 
 export default function Signup() {
-  // Container Style with Gradient Background
-  const containerStyle = {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    height: "100vh",
-    padding: "0 5%",
-    background: "linear-gradient(135deg, #FF6F00, #D32F2F)", // Orange to Red Gradient
-    color: "#333",
-    fontFamily: "'Roboto', sans-serif",
-    overflow: "hidden",
-  };
-
-  const leftSectionStyle = {
-    width: "45%",
-    color: "#fff",
-    padding: "20px",
-    textAlign: "left",
-    lineHeight: "1.6",
-  };
-
-  const formContainerStyle = {
-    width: "450px",
-    padding: "10px",
-    borderRadius: "12px",
-    backgroundColor: "#fff",
-    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.2)",
-    transition: "transform 0.3s ease, box-shadow 0.3s ease",
-    marginTop: "25px",
-    marginBottom: "25px",
-  };
-
-  const formContainerHoverStyle = {
-    transform: "scale(1.03)",
-    boxShadow: "0 12px 24px rgba(0, 0, 0, 0.3)",
-  };
-
-  const labelStyle = {
-    marginBottom: "6px",
-    marginLeft: "10px",
-    fontWeight: "500",
-    fontSize: "15px",
-  };
-
-  const inputStyle = {
-    borderRadius: "8px",
-    border: "1px solid #ddd",
-    padding: "10px",
-    fontSize: "14px",
-    marginBottom: "12px",
-    marginLeft: "10px",
-    width: "95%",
-    boxSizing: "border-box",
-    transition: "border-color 0.3s ease",
-  };
-
-  const buttonStyle = {
-    backgroundColor: "#28a745",
-    border: "none",
-    color: "#fff",
-    padding: "10px",
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontSize: "14px",
-    transition: "background-color 0.3s ease",
-    width: "100%",
-  };
-
-  const buttonHoverStyle = {
-    backgroundColor: "#218838",
-  };
-
-  const linkStyle = {
-    color: "#007bff",
-    textDecoration: "none",
-    fontSize: "14px",
-  };
-
-  // State for Button Hover Effect
-  const [buttonHover, setButtonHover] = useState(false);
-
-  // State for Form Data
-  const [credentials, setcredentials] = useState({
-    name: "",
-    email: "",
-    password: "",
-    location: "",
-  });
-
-  let navigate = useNavigate();
+  const [form, setForm] = useState({ name: "", email: "", password: "", location: "" });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const notify = useToast();
+  const from = location.state?.from || "/";
+
+  const onChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
+  const passwordOk = PASSWORD_RULES.every((rule) => rule.test(form.password));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    if (!passwordOk) {
+      setError("Choose a password that meets all three rules.");
+      document.getElementById("password")?.focus();
+      return;
+    }
+    setSubmitting(true);
     try {
-      const json = await api("/createuser", { method: "POST", body: credentials });
-      setUser(json.user); // new accounts are logged in straight away
-      navigate("/");
-    } catch (error) {
-      alert(error.message); // e.g. which password rule failed
+      const json = await api("/createuser", { method: "POST", body: form });
+      setUser(json.user);
+      notify(`Welcome, ${json.user.name.split(" ")[0]}. Your account is ready.`);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
     }
   };
 
-  // Handle Input Change
-  const onChange = (event) => {
-    setcredentials({ ...credentials, [event.target.name]: event.target.value });
-  };
-
   return (
-    <div style={containerStyle}>
-      {/* Left Section with Restaurant Info */}
-      <div style={leftSectionStyle}>
-        <h1>Welcome to Enchanté Bistro and Eclat</h1>
-        <p>
-          Enjoy our carefully curated dishes and exclusive services. Our passion for fine dining
-          ensures that your experience is always memorable. Sign up now to stay updated on our
-          latest offers and events.
-        </p>
-      </div>
-
-      {/* Form Container */}
-      <div
-        style={{
-          ...formContainerStyle,
-          ...(buttonHover ? formContainerHoverStyle : {}),
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <Link to="/">
-            <img
-              src="/logo/Clear Logo.png"
-              alt="Logo"
-              className="navbar-brand"
-              style={{ maxWidth: "100px", maxHeight: "100px" }}
-            />
-          </Link>
+    <AuthLayout
+      title="Create an account"
+      intro="Order in a few taps and keep track of every delivery."
+    >
+      {error && (
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
+      )}
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label htmlFor="name" className="form-label">
+            Your name
+          </label>
+          <input
+            id="name"
+            name="name"
+            className="form-control"
+            autoComplete="name"
+            required
+            minLength={3}
+            maxLength={60}
+            value={form.name}
+            onChange={onChange}
+          />
         </div>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="name" style={labelStyle}>
-              Username
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              name="name"
-              value={credentials.name}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="email" style={labelStyle}>
-              Email
-            </label>
-            <input
-              type="email"
-              className="form-control"
-              name="email"
-              value={credentials.email}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password" style={labelStyle}>
-              Password
-            </label>
-            <input
-              type="password"
-              className="form-control"
-              name="password"
-              value={credentials.password}
-              onChange={onChange}
-              style={inputStyle}
-              minLength={8}
-              autoComplete="new-password"
-            />
-            <small className="text-muted">At least 8 characters, with a letter and a number.</small>
-          </div>
-          <div className="form-group">
-            <label htmlFor="location" style={labelStyle}>
-              Address
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              name="location"
-              value={credentials.location}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={buttonHover ? { ...buttonStyle, ...buttonHoverStyle } : buttonStyle}
-            onMouseEnter={() => setButtonHover(true)}
-            onMouseLeave={() => setButtonHover(false)}
-          >
-            Submit
-          </button>
-          <div style={{ textAlign: "center", marginTop: "15px" }}>
-            <Link to="/login" style={linkStyle}>
-              Already a user?
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="mb-3">
+          <label htmlFor="email" className="form-label">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className="form-control"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={onChange}
+          />
+        </div>
+        <div className="mb-3">
+          <label htmlFor="password" className="form-label">
+            Password
+          </label>
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            required
+            value={form.password}
+            onChange={onChange}
+            aria-describedby="password-rules"
+          />
+          <ul id="password-rules" className="password-rules" aria-live="polite">
+            {PASSWORD_RULES.map((rule) => {
+              const ok = rule.test(form.password);
+              return (
+                <li key={rule.label} className={ok ? "is-met" : ""}>
+                  {ok ? <Check size={14} aria-hidden /> : <Circle size={10} aria-hidden />}
+                  <span>
+                    {rule.label}
+                    <span className="visually-hidden">{ok ? " (done)" : " (not yet)"}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="mb-4">
+          <label htmlFor="location" className="form-label">
+            Area
+          </label>
+          <input
+            id="location"
+            name="location"
+            className="form-control"
+            autoComplete="address-level2"
+            placeholder="e.g. Nasirabad, Chattogram"
+            required
+            value={form.location}
+            onChange={onChange}
+          />
+        </div>
+        <button type="submit" className="btn btn-primary btn-lg w-100" disabled={submitting}>
+          {submitting ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+      <p className="mt-4 mb-0">
+        Already have an account?{" "}
+        <Link to="/login" state={location.state}>
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

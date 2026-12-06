@@ -51,6 +51,7 @@ describe("auth", () => {
     assert.equal(me.status, 200);
     assert.equal(me.body.user.name, "Cookie User");
     assert.equal(me.body.user.isAdmin, false);
+    assert.equal(me.body.user.email, "cookie@example.com"); // prefills the checkout form
   });
 
   it("gives the same error for a wrong password and an unknown email", async () => {

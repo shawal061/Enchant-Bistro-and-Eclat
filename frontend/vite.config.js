@@ -12,6 +12,16 @@ export default defineConfig(({ mode }) => {
         "/api": env.VITE_DEV_API_TARGET || "http://localhost:5000",
       },
     },
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // Bootstrap 5.3 still uses @import and global functions; hide
+          // Sass's deprecation notices for it (and for our @import of it).
+          quietDeps: true,
+          silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"],
+        },
+      },
+    },
     build: {
       outDir: "dist",
     },
