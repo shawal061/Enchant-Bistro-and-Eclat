@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -8,13 +8,22 @@ import Spinner from "react-bootstrap/Spinner";
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
 
-// Create default icon for marker (Leaflet requires this)
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Leaflet's default marker images, bundled from the installed leaflet package
+// (they used to load from a CDN copy of an older Leaflet version).
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png",
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
 });
+
+// Nominatim (OpenStreetMap's free geocoder) allows at most 1 request per
+// second, so lookups wait until the user stops clicking for a moment.
+const GEOCODE_DELAY_MS = 1000;
 
 // Marker that moves to wherever the user clicks on the map
 function LocationMarker({ position, onPick }) {
@@ -48,18 +57,47 @@ export default function CheckOut({ showModal, handleClose }) {
   const [alertMessage, setAlertMessage] = useState(""); // State for alert message
   const [alertType, setAlertType] = useState("danger"); // 'success' or 'danger'
 
-  // Function to fetch the address from the coordinates using Nominatim API (Reverse Geocoding)
-  const fetchAddress = async (lat, lng) => {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
-      );
-      const data = await response.json();
-      setSelectedAddress(data.display_name || "");
-    } catch (error) {
-      console.error("Error fetching address:", error);
-    }
+  // Reverse geocoding: turn the clicked map point into an address
+  const [lookingUp, setLookingUp] = useState(false);
+  const geocodeTimer = useRef(null);
+  const geocodeRequest = useRef(null);
+
+  const fetchAddress = (lat, lng) => {
+    clearTimeout(geocodeTimer.current);
+    if (geocodeRequest.current) geocodeRequest.current.abort(); // ignore stale answers
+    setLookingUp(true);
+    geocodeTimer.current = setTimeout(async () => {
+      const controller = new AbortController();
+      geocodeRequest.current = controller;
+      try {
+        const params = new URLSearchParams({
+          format: "json",
+          lat,
+          lon: lng,
+          zoom: "18",
+          "accept-language": navigator.language || "en",
+        });
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`, {
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        setSelectedAddress(data.display_name || "");
+      } catch (error) {
+        if (error.name !== "AbortError") console.error("Error fetching address:", error);
+      } finally {
+        if (geocodeRequest.current === controller) setLookingUp(false);
+      }
+    }, GEOCODE_DELAY_MS);
   };
+
+  // Cancel a pending lookup if the checkout closes
+  useEffect(
+    () => () => {
+      clearTimeout(geocodeTimer.current);
+      if (geocodeRequest.current) geocodeRequest.current.abort();
+    },
+    [],
+  );
 
   const [paymentMethod, setPaymentMethod] = useState("cash");
 
@@ -212,12 +250,20 @@ export default function CheckOut({ showModal, handleClose }) {
               </div>
 
               {/* Show selected address from map or manual input */}
-              {selectedAddress && (
+              {lookingUp && <p className="mt-3 text-muted">Looking up address…</p>}
+              {!lookingUp && selectedAddress && (
                 <div className="mt-3 mb-3">
                   <h6>Selected Address (from map):</h6>
                   <p>{selectedAddress}</p>
                 </div>
               )}
+              <p className="small text-muted">
+                Address search ©{" "}
+                <a href="https://nominatim.org/" target="_blank" rel="noopener noreferrer">
+                  Nominatim
+                </a>{" "}
+                / OpenStreetMap contributors
+              </p>
 
               <hr />
 
