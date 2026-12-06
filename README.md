@@ -1,74 +1,100 @@
 # Enchanté Bistro & Eclat
 
-A restaurant food-ordering web app built with the MERN stack (MongoDB, Express, React, Node).
+A restaurant food-ordering web app built with MongoDB, Express, React and Node.
 
 - Browse the menu by category, search, pick a size and quantity
-- Sign up / log in (bcrypt-hashed passwords, JWT sessions)
-- Cart, checkout with a delivery location picked on a map (Leaflet + OpenStreetMap)
-- Order history and one-click reorder
+- Sign up / log in (bcrypt-hashed passwords, httpOnly cookie sessions)
+- Cart and checkout with a delivery location picked on a map (Leaflet + OpenStreetMap), cash on delivery
+- Order history with live order status and one-click reorder
+- Admin page to edit the menu and move orders through placed → preparing → out for delivery → delivered
+
+> **Owner checklist:** things only you can do (database, hosting, secrets) are in [TODO-OWNER.md](TODO-OWNER.md).
+> Everything that changed and why is in [CHANGES.md](CHANGES.md).
 
 ## Project structure
 
 ```
-frontend/               React app (Create React App)
-├── public/             static files: logo, carousel images
+frontend/               React app (Vite)
+├── index.html
+├── public/             static files: logo, carousel images, placeholder photo
 └── src/
-    ├── components/     reusable pieces: Navbar, Footer, Cards, cart context
-    ├── screens/        pages: Home, Login, Signup, Cart, CheckOut, OrderHistory
-    ├── css/
-    └── config.js       API base URL (REACT_APP_API_URL)
+    ├── components/     Navbar, Footer, Cards, cart context, auth context
+    ├── screens/        Home, Login, Signup, Cart, CheckOut, OrderHistory, Admin
+    ├── api.js          fetch wrapper (sends the session cookie)
+    └── config.js       API base URL (VITE_API_URL, default /api)
 
-backend/                Express API
-├── index.js            server setup, CORS, error handling
-├── config.js           reads settings from environment variables
-├── db.js               MongoDB connection
-├── middleware/         auth (verifies the login token)
-├── models/             User, Order
-├── routes/             /api/createuser, /loginuser, /foodData, /save-order, /order-history, /reorder
-├── utils/              server-side order pricing
-├── data/               menu seed data (foodItems.json, foodCategories.json)
-└── scripts/            seed.js
+backend/                Express API (also serves frontend/dist in production)
+├── index.js            connects to MongoDB and starts the server
+├── app.js              Express app: security headers, rate limits, routes
+├── config.js           settings from environment variables
+├── middleware/         auth (session cookie), admin check, rate limits
+├── models/             User, Order, FoodItem, FoodCategory
+├── routes/             auth, menu, orders, admin
+├── utils/pricing.js    server-side order pricing
+├── data/               menu seed data
+├── scripts/            seed.js, make-admin.js
+└── test/               API tests (in-memory MongoDB)
 
 docs/                   development notes
-
-The front end and back end are separate npm projects, each with its own
-package.json, node_modules and .env.
+render.yaml             Render hosting blueprint
+.github/workflows/      CI (pull requests) and Deploy (main)
 ```
 
 ## Running locally
 
-Requires Node.js 18+ and a MongoDB database (for example a free MongoDB Atlas cluster).
+Requires **Node.js 22.12+** and a MongoDB database (for example a free MongoDB Atlas cluster).
 
 **1. Backend**
 
 ```bash
 cd backend
-cp .env.example .env      # then fill in MONGO_URI and JWT_SECRET
+cp .env.example .env      # fill in MONGO_URI and JWT_SECRET
 npm install
-npm run seed              # loads the menu into the database (replaces menu collections only)
-npm run dev               # API on http://localhost:5000 (npm start for no auto-reload)
+npm run seed              # load the menu (replaces the menu collections only)
+npm run dev               # API on http://localhost:5000, restarts on changes
 ```
 
-**2. Front end** (in a second terminal)
+Make yourself an admin after signing up in the app:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+**2. Front end** (second terminal)
 
 ```bash
 cd frontend
 npm install
-npm start                 # http://localhost:3000
+npm run dev               # http://localhost:3000, /api is proxied to the backend
 ```
 
-The front end talks to `http://localhost:5000/api` by default. To use another API URL, copy
-`frontend/.env.example` to `frontend/.env` and set `REACT_APP_API_URL`.
-
-## Tests
+**Production-style run** (one server, one origin):
 
 ```bash
-cd frontend
-npm test                  # cart reducer tests
+cd frontend && npm run build
+cd ../backend && npm start   # serves the app and API on http://localhost:5000
 ```
+
+## Checks
+
+Run in `backend/` and in `frontend/`:
+
+```bash
+npm test                  # backend: API tests with in-memory MongoDB; frontend: cart tests
+npm run lint
+npm run format            # or format:check
+```
+
+The frontend also has `npm run build`. GitHub Actions runs all of these on every pull request.
+
+## Deployment
+
+Pushes to `main` run the **Deploy** workflow: CI → Render deploy hook → wait until the new
+version is live → delete merged branches (everything except `main`, branches with open pull
+requests, and branches with commits added after their merge). Setup steps are in
+[TODO-OWNER.md](TODO-OWNER.md).
 
 ## Notes
 
-- Secrets live only in `backend/.env`, which is gitignored. Never commit it.
-- Payment is simulated; no real payment provider is integrated.
-- See [CHANGES.md](CHANGES.md) for the December 2026 cleanup.
+- Secrets live only in `backend/.env` (gitignored) and in Render's dashboard.
+- Card and PayPal payments are not implemented yet; checkout is cash on delivery.
