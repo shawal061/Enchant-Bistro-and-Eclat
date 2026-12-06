@@ -1,0 +1,29 @@
+# Render Blueprint: one web service runs the API and serves the built React
+# app from the same origin. Create it at https://dashboard.render.com/blueprints
+# (see TODO-OWNER.md). Deploys are started by .github/workflows/deploy.yml
+# after CI passes on main, so auto-deploy is off here.
+services:
+  - type: web
+    name: enchante-bistro
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      cd frontend && npm ci && npm run build &&
+      cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGO_URI
+        sync: false # you enter this in the Render dashboard

@@ -5,7 +5,7 @@ const { body, validationResult } = require("express-validator");
 
 const User = require("../models/User");
 const config = require("../config");
-const { requireAuth, COOKIE_NAME } = require("../middleware/auth");
+const { COOKIE_NAME } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -109,11 +109,18 @@ router.post(
 );
 
 // Who is logged in (the front end can't read the httpOnly cookie itself)
-router.get("/me", requireAuth, async (req, res, next) => {
+// Answers { user: null } (not an error) when nobody is logged in, since every
+// page load asks.
+router.get("/me", async (req, res, next) => {
+  let userId;
   try {
-    const user = await User.findById(req.user.id).lean();
-    if (!user) return res.status(401).json({ success: false, message: "Please log in." });
-    res.json({ success: true, user: publicUser(user) });
+    userId = jwt.verify(req.cookies[COOKIE_NAME] || "", config.jwtSecret).user.id;
+  } catch {
+    return res.json({ success: true, user: null });
+  }
+  try {
+    const user = await User.findById(userId).lean();
+    res.json({ success: true, user: user ? publicUser(user) : null });
   } catch (error) {
     next(error);
   }

@@ -28,4 +28,9 @@ module.exports = {
   // Number of reverse proxies in front of the app (1 on Render/Heroku), so
   // rate limiting sees the real client IP. 0 when running locally.
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
+  // Built front end to serve from the same origin (npm run build in frontend/).
+  // Served only if the folder exists.
+  frontendDist: require("path").resolve(__dirname, process.env.FRONTEND_DIST || "../frontend/dist"),
+  // Commit being run (set automatically by Render); shown on /api/health
+  commit: process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || "",
 };

@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -13,7 +15,23 @@ function createApp({ rateLimits } = {}) {
 
   const { authLimiter, apiLimiter } = createLimiters(rateLimits);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      // OpenStreetMap's tile and Nominatim servers require a Referer header;
+      // helmet's default (no-referrer) gets the map blocked.
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      contentSecurityPolicy: {
+        directives: {
+          // Menu photos, map tiles and fonts come from other sites over HTTPS
+          "img-src": ["'self'", "data:", "https:"],
+          "font-src": ["'self'", "data:", "https:"],
+          "style-src": ["'self'", "'unsafe-inline'", "https:"],
+          // Address lookup on the checkout map
+          "connect-src": ["'self'", "https://nominatim.openstreetmap.org"],
+        },
+      },
+    }),
+  );
   app.use(
     cors({
       origin: config.clientOrigins,
@@ -28,13 +46,24 @@ function createApp({ rateLimits } = {}) {
   app.use(["/api/loginuser", "/api/createuser"], authLimiter);
 
   app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
+    res.json({ status: "ok", commit: config.commit });
   });
 
   app.use("/api", require("./routes/auth"));
   app.use("/api", require("./routes/DisplayData"));
   app.use("/api", require("./routes/OrderAPI"));
   app.use("/api/admin", require("./routes/admin"));
+
+  // In production the API also serves the built React app, so both share
+  // one origin (no CORS or cross-site cookies needed).
+  const indexHtml = path.join(config.frontendDist, "index.html");
+  if (fs.existsSync(indexHtml)) {
+    app.use(express.static(config.frontendDist, { index: false, maxAge: "1h" }));
+    // Client-side routes (/cart, /admin, ...) all load index.html
+    app.get(/^\/(?!api\/).*/, (req, res) => {
+      res.sendFile(indexHtml);
+    });
+  }
 
   // Unknown routes
   app.use((req, res) => {
