@@ -1,196 +1,96 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Alert } from "react-bootstrap";
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
+import { useToast } from "../components/ToastContext";
+import AuthLayout from "../components/AuthLayout";
+import PasswordInput from "../components/PasswordInput";
+
+const REASONS = {
+  checkout: "Log in to place your order. Your cart is saved.",
+  expired: "Your session ended. Log in again to continue.",
+  orders: "Log in to see your orders.",
+};
 
 export default function Login() {
-  // Container Style with Gradient Background
-  const containerStyle = {
-    display: "flex",
-    flexDirection: "row", // Align items in a row
-    justifyContent: "space-between",
-    alignItems: "center",
-    height: "100vh",
-    padding: "0 5%",
-    background: "linear-gradient(135deg, #FF6F00, #D32F2F)", // Orange to Red Gradient
-    color: "#333", // Neutral text color for both sections
-    fontFamily: "'Roboto', sans-serif",
-    overflow: "hidden", // Prevent scrolling issues
-  };
-
-  // Left Section Style
-  const leftSectionStyle = {
-    width: "45%",
-    color: "#fff",
-    padding: "20px",
-    textAlign: "left",
-    lineHeight: "1.6",
-  };
-
-  // Form Container Style with Box Shadow, Padding, and Margin
-  const formContainerStyle = {
-    width: "450px", // Adjusted width for consistency
-    padding: "10px", // Adjusted padding for consistency
-    borderRadius: "12px",
-    backgroundColor: "#fff",
-    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.2)",
-    transition: "transform 0.3s ease, box-shadow 0.3s ease",
-    marginTop: "25px", // Space from top
-    marginBottom: "25px", // Space from bottom
-  };
-
-  // Hover Effect for Form Container
-  const formContainerHoverStyle = {
-    transform: "scale(1.03)",
-    boxShadow: "0 12px 24px rgba(0, 0, 0, 0.3)",
-  };
-
-  // Label Style
-  const labelStyle = {
-    marginBottom: "6px", // Reduced margin
-    marginLeft: "10px",
-    fontWeight: "500",
-    fontSize: "15px", // Smaller font size
-  };
-
-  // Input Style
-  const inputStyle = {
-    borderRadius: "8px",
-    border: "1px solid #ddd",
-    padding: "10px", // Reduced padding
-    fontSize: "14px", // Smaller font size
-    marginBottom: "12px", // Reduced margin
-    marginLeft: "10px",
-    width: "95%",
-    boxSizing: "border-box",
-    transition: "border-color 0.3s ease",
-  };
-
-  // Button Style
-  const buttonStyle = {
-    backgroundColor: "#28a745",
-    border: "none",
-    color: "#fff",
-    padding: "10px", // Reduced padding
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontSize: "14px", // Smaller font size
-    transition: "background-color 0.3s ease",
-    width: "100%",
-  };
-
-  // Button Hover Effect
-  const buttonHoverStyle = {
-    backgroundColor: "#218838",
-  };
-
-  // Link Style
-  const linkStyle = {
-    color: "#007bff",
-    textDecoration: "none",
-    fontSize: "14px", // Smaller font size
-  };
-
-  // State for Button Hover Effect
-  const [buttonHover, setButtonHover] = useState(false);
-
-  // State for Form Data
-  const [credentials, setcredentials] = useState({
-    email: "",
-    password: "",
-  });
-
-  let navigate = useNavigate();
+  const [credentials, setCredentials] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const notify = useToast();
+  const from = location.state?.from || "/";
+  const reason = REASONS[location.state?.reason];
 
-  // Handle Form Submission
+  const onChange = (event) =>
+    setCredentials({ ...credentials, [event.target.name]: event.target.value });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
     try {
       const json = await api("/loginuser", { method: "POST", body: credentials });
-      setUser(json.user); // the session cookie was set by the server
-      navigate("/");
-    } catch (error) {
-      alert(error.message);
+      setUser(json.user);
+      notify(`Welcome back, ${json.user.name.split(" ")[0]}.`);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
     }
   };
 
-  // Handle Input Change
-  const onChange = (event) => {
-    setcredentials({ ...credentials, [event.target.name]: event.target.value });
-  };
-
   return (
-    <div style={containerStyle}>
-      {/* Left Section with Restaurant Info */}
-      <div style={leftSectionStyle}>
-        <h1>Welcome Back!</h1>
-        <p>
-          Sign in to access your account and enjoy our exclusive services. If you are a new user,
-          please register to explore our offerings.
-        </p>
-      </div>
-
-      {/* Form Container with Hover Effect */}
-      <div
-        style={{
-          ...formContainerStyle,
-          ...(buttonHover ? formContainerHoverStyle : {}),
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <Link to="/">
-            <img
-              src="/logo/Clear Logo.png"
-              alt="Logo"
-              className="navbar-brand"
-              style={{ maxWidth: "100px", maxHeight: "100px" }} // Smaller logo
-            />
-          </Link>
+    <AuthLayout
+      title="Log in"
+      intro={reason || "Welcome back. Log in to order and track your deliveries."}
+    >
+      {error && (
+        <Alert variant="danger" role="alert">
+          {error}
+        </Alert>
+      )}
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label htmlFor="email" className="form-label">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className="form-control"
+            autoComplete="email"
+            required
+            value={credentials.email}
+            onChange={onChange}
+          />
         </div>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="email" style={labelStyle}>
-              Email address
-            </label>
-            <input
-              type="email"
-              className="form-control"
-              name="email"
-              value={credentials.email}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password" style={labelStyle}>
-              Password
-            </label>
-            <input
-              type="password"
-              className="form-control"
-              name="password"
-              value={credentials.password}
-              onChange={onChange}
-              style={inputStyle}
-            />
-          </div>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={buttonHover ? { ...buttonStyle, ...buttonHoverStyle } : buttonStyle}
-            onMouseEnter={() => setButtonHover(true)}
-            onMouseLeave={() => setButtonHover(false)}
-          >
-            Submit
-          </button>
-          <div style={{ textAlign: "center", marginTop: "15px" }}>
-            <Link to="/signup" style={linkStyle}>
-              New user?
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="mb-4">
+          <label htmlFor="password" className="form-label">
+            Password
+          </label>
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            value={credentials.password}
+            onChange={onChange}
+          />
+        </div>
+        <button type="submit" className="btn btn-primary btn-lg w-100" disabled={submitting}>
+          {submitting ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+      <p className="mt-4 mb-0">
+        New here?{" "}
+        <Link to="/signup" state={location.state}>
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
