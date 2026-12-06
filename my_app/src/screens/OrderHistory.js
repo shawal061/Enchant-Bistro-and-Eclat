@@ -57,11 +57,9 @@ export default function OrderHistory() {
 
         try {
             const response = await axios.post('http://localhost:5000/api/reorder', {
-                userId: order.userId,
-                items: order.items,
-                totalPrice: order.totalPrice,
+                // Server re-prices items from the current menu
+                items: order.items.map(({ foodId, name, size, qty }) => ({ id: foodId, name, size, qty })),
                 address: order.address,
-                size: order.size,
             }, {
                 headers: {
                     authToken: token,

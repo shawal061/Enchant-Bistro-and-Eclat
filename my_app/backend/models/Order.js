@@ -8,8 +8,9 @@ const OrderSchema = new mongoose.Schema({
     },
     items: [
         {
+            foodId: { type: mongoose.Schema.Types.ObjectId },
             name: { type: String, required: true },
-            price: { type: Number, required: true },
+            price: { type: Number, required: true }, // unit price
             qty: { type: Number, required: true },
             size: { type: String, required: true },
         }

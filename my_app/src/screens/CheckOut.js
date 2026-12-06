@@ -6,7 +6,6 @@ import axios from 'axios';
 import { useCart, useDispatch } from '../components/ContextReducer';
 import { useNavigate } from 'react-router-dom';
 import Spinner from 'react-bootstrap/Spinner';
-import { jwtDecode } from 'jwt-decode';
 
 // Create default icon for marker (Leaflet requires this)
 delete L.Icon.Default.prototype._getIconUrl;
@@ -20,18 +19,6 @@ export default function CheckOut({ showModal, handleClose }) {
     const cartItems = useCart();
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
-    // Get the auth token from localStorage
-    const token = localStorage.getItem('authToken');
-
-    // Decode the token to get the userId
-    let userId = null;
-    if (token) {
-        const decodedToken = jwtDecode(token);
-        userId = decodedToken.user.id;  // Extract the userId from the token payload
-    }
-
-    // console.log('User ID:', userId);
 
     // Calculate total price
     const totalPrice = cartItems.reduce((total, item) => total + (item.price * item.qty), 0);
@@ -91,40 +78,41 @@ export default function CheckOut({ showModal, handleClose }) {
 
         paymentPromise
             .then(() => {
-                // Save the order to the database with userId
-                axios.post('http://localhost:5000/api/save-order', {
-                    userId,
-                    items: cartItems,
-                    totalPrice,
+                // The server identifies the user from the token and prices the
+                // items itself; we only send what was ordered and where to.
+                return axios.post('http://localhost:5000/api/save-order', {
+                    items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
                     address: selectedAddress || manualAddress,
-                    // yay :')
-                    size: cartItems.size,
-                })
-                    .then(response => {
-                        // Handle success response if needed
-                        setAlertMessage('Your order has been placed!');
-                        setShowAlert(true);
-                    })
-                    .catch(error => {
-                        console.error('Error response from server:', error.response);
-                        setAlertMessage('There was an error saving your order. Please try again.');
-                        setShowAlert(true);
-                    });
+                }, {
+                    headers: { authToken: localStorage.getItem('authToken') },
+                });
+            })
+            .then(() => {
+                setAlertMessage('Your order has been placed!');
+                setShowAlert(true);
 
-                // Clear cart items from sessionStorage
+                // Clear the cart only once the order is actually saved
                 sessionStorage.removeItem('cart');
                 dispatch({ type: "CLEAR" });
-            })
-            .catch((error) => {
-                setAlertMessage('There was an error processing your payment. Please try again.');
-                setShowAlert(true);
-            })
-            .finally(() => {
-                setLoading(false);
                 setTimeout(() => {
                     handleClose();
                     navigate('/');
                 }, 1000);
+            })
+            .catch((error) => {
+                console.error('Error placing order:', error.response || error);
+                if (error.response && error.response.status === 401) {
+                    localStorage.removeItem('authToken');
+                    handleClose();
+                    navigate('/login');
+                    return;
+                }
+                const serverMessage = error.response && error.response.data && error.response.data.message;
+                setAlertMessage(serverMessage || 'There was an error placing your order. Please try again.');
+                setShowAlert(true);
+            })
+            .finally(() => {
+                setLoading(false);
             });
     };
 
