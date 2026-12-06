@@ -61,65 +61,58 @@ export default function CheckOut({ showModal, handleClose }) {
         }
     };
 
-    const handleConfirmAndPay = () => {
-        setLoading(true);
+    const [paymentMethod, setPaymentMethod] = useState('cash');
+
+    const handleConfirmAndPay = async () => {
         setShowAlert(false);
 
-        // Validation checks for required fields
+        // Validation checks for required fields (the server checks them too)
         if (!contact || !email || (!manualAddress && !selectedAddress)) {
             setAlertType('danger');
             setAlertMessage('Please fill in all required fields: Contact, Email, and Address.');
             setShowAlert(true);
-            setLoading(false); // Stop loading
-            return; // Exit the function early
+            return;
         }
 
-        const paymentPromise = new Promise((resolve) => {
-            setTimeout(() => {
-                resolve("Payment successful");
-            }, 5000);
-        });
-
-        paymentPromise
-            .then(() => {
-                // The server identifies the user from the token and prices the
-                // items itself; we only send what was ordered and where to.
-                return api('/save-order', {
-                    method: 'POST',
-                    body: {
-                        items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
-                        address: selectedAddress || manualAddress,
-                    },
-                });
-            })
-            .then(() => {
-                setAlertType('success');
-                setAlertMessage('Your order has been placed!');
-                setShowAlert(true);
-
-                // Clear the cart only once the order is actually saved
-                sessionStorage.removeItem('cart');
-                dispatch({ type: "CLEAR" });
-                setTimeout(() => {
-                    handleClose();
-                    navigate('/');
-                }, 1000);
-            })
-            .catch((error) => {
-                console.error('Error placing order:', error);
-                if (error.status === 401) {
-                    setUser(null);
-                    handleClose();
-                    navigate('/login');
-                    return;
-                }
-                setAlertType('danger');
-                setAlertMessage(error.message || 'There was an error placing your order. Please try again.');
-                setShowAlert(true);
-            })
-            .finally(() => {
-                setLoading(false);
+        setLoading(true);
+        try {
+            // The server identifies the user from the session cookie and
+            // prices the items itself; we only send what was ordered and where to.
+            await api('/save-order', {
+                method: 'POST',
+                body: {
+                    items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
+                    address: selectedAddress || manualAddress,
+                    phone: contact,
+                    email,
+                    paymentMethod,
+                },
             });
+            setAlertType('success');
+            setAlertMessage('Your order has been placed! Pay the rider on delivery.');
+            setShowAlert(true);
+
+            // Clear the cart only once the order is actually saved
+            sessionStorage.removeItem('cart');
+            dispatch({ type: "CLEAR" });
+            setTimeout(() => {
+                handleClose();
+                navigate('/order-history');
+            }, 1500);
+        } catch (error) {
+            console.error('Error placing order:', error);
+            if (error.status === 401) {
+                setUser(null);
+                handleClose();
+                navigate('/login');
+                return;
+            }
+            setAlertType('danger');
+            setAlertMessage(error.message || 'There was an error placing your order. Please try again.');
+            setShowAlert(true);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -147,16 +140,17 @@ export default function CheckOut({ showModal, handleClose }) {
 
                         <h6>Payment Method</h6>
                         <div className="form-check">
-                            <input className="form-check-input" type="radio" name="paymentMethod" id="creditCard" />
-                            <label className="form-check-label" htmlFor="creditCard">Credit Card</label>
-                        </div>
-                        <div className="form-check">
-                            <input className="form-check-input" type="radio" name="paymentMethod" id="paypal" />
-                            <label className="form-check-label" htmlFor="paypal">PayPal</label>
-                        </div>
-                        <div className="form-check">
-                            <input className="form-check-input" type="radio" name="paymentMethod" id="cashOnDelivery" />
+                            <input className="form-check-input" type="radio" name="paymentMethod" id="cashOnDelivery"
+                                value="cash" checked={paymentMethod === 'cash'} onChange={(e) => setPaymentMethod(e.target.value)} />
                             <label className="form-check-label" htmlFor="cashOnDelivery">Cash on Delivery</label>
+                        </div>
+                        <div className="form-check">
+                            <input className="form-check-input" type="radio" name="paymentMethod" id="creditCard" disabled />
+                            <label className="form-check-label text-muted" htmlFor="creditCard">Credit Card (coming soon)</label>
+                        </div>
+                        <div className="form-check">
+                            <input className="form-check-input" type="radio" name="paymentMethod" id="paypal" disabled />
+                            <label className="form-check-label text-muted" htmlFor="paypal">PayPal (coming soon)</label>
                         </div>
 
                         <hr />
@@ -249,7 +243,7 @@ export default function CheckOut({ showModal, handleClose }) {
                     <div className="modal-footer">
                         <button type="button" className="btn btn-danger" onClick={handleClose}>Close</button>
                         <button type="button" className="btn btn-success" onClick={handleConfirmAndPay} disabled={loading}>
-                            {loading ? 'Processing...' : 'Confirm and Pay'}
+                            {loading ? 'Placing order...' : 'Place Order'}
                         </button>
                     </div>
                 </div>
