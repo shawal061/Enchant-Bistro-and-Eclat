@@ -1,4 +1,5 @@
 import "./App.css";
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./screens/Home";
 import Login from "./screens/Login";
@@ -7,7 +8,8 @@ import { CartProvider } from "./components/ContextReducer";
 import { AuthProvider } from "./components/AuthContext";
 import Cart from "./screens/Cart";
 import OrderHistory from './screens/OrderHistory';
-import Admin from './screens/Admin';
+// Loaded only when an admin opens the page
+const Admin = lazy(() => import('./screens/Admin'));
 
 function App() {
   return (
@@ -16,12 +18,12 @@ function App() {
       <Router>
         <div>
           <Routes>
-            <Route exact path="/" element={<Home />} />
-            <Route exact path="/login" element={<Login />} />
-            <Route exact path="/signup" element={<Signup />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/order-history" element={<OrderHistory />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           </Routes>
         </div>
       </Router>

@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useCart, useDispatch } from "../components/ContextReducer";
 import { Link } from "react-router-dom";
-import CheckOut from "./CheckOut";
+// The checkout map (Leaflet) is only downloaded when checkout opens
+const CheckOut = lazy(() => import("./CheckOut"));
 
 export default function Cart() {
     const cartItems = useCart();
@@ -29,7 +30,7 @@ export default function Cart() {
         <div className="container mt-5">
             <Link to="/" style={{ display: 'inline-block' }}>
                 <img
-                    src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+                    src="/logo/Clear Logo.png"
                     alt="Logo"
                     className="navbar-brand"
                     style={{ maxWidth: "75px", maxHeight: "75px" }}
@@ -102,10 +103,12 @@ export default function Cart() {
             )}
             {/* Checkout Modal */}
             {showModal && (
-                <CheckOut
-                    showModal={showModal}
-                    handleClose={() => setShowModal(false)}
-                />
+                <Suspense fallback={null}>
+                    <CheckOut
+                        showModal={showModal}
+                        handleClose={() => setShowModal(false)}
+                    />
+                </Suspense>
             )}
         </div>
     );

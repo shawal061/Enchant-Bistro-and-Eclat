@@ -5,6 +5,7 @@ node_modules/
 
 # front-end build and test output
 /frontend/build
+/frontend/dist
 /frontend/coverage
 
 # environment files (secrets). The .env.example files are committed.

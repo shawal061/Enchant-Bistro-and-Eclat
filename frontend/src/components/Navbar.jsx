@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from './ContextReducer';
 
@@ -28,7 +27,7 @@ export default function Navbar() {
               <li className="nav-item">
                 <Link to="/">
                   <img
-                    src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+                    src="/logo/Clear Logo.png"
                     alt="Logo"
                     className="navbar-brand"
                     style={{ maxWidth: "75px", maxHeight: "75px" }}

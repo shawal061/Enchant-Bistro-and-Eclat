@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -15,6 +15,16 @@ L.Icon.Default.mergeOptions({
     iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
     shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
 });
+
+// Marker that moves to wherever the user clicks on the map
+function LocationMarker({ position, onPick }) {
+    useMapEvents({
+        click(e) {
+            onPick(e.latlng.lat, e.latlng.lng);
+        },
+    });
+    return position ? <Marker position={position} /> : null;
+}
 
 export default function CheckOut({ showModal, handleClose }) {
     const cartItems = useCart();
@@ -37,18 +47,6 @@ export default function CheckOut({ showModal, handleClose }) {
     const [showAlert, setShowAlert] = useState(false); // State for alert visibility
     const [alertMessage, setAlertMessage] = useState(''); // State for alert message
     const [alertType, setAlertType] = useState('danger'); // 'success' or 'danger'
-
-    // Leaflet map event to get user's selected location
-    function LocationMarker() {
-        useMapEvents({
-            click(e) {
-                const { lat, lng } = e.latlng;
-                setLocation([lat, lng]);
-                fetchAddress(lat, lng); // Fetch address when location is updated
-            },
-        });
-        return location === null ? null : <Marker position={location}></Marker>;
-    }
 
     // Function to fetch the address from the coordinates using Nominatim API (Reverse Geocoding)
     const fetchAddress = async (lat, lng) => {
@@ -171,7 +169,13 @@ export default function CheckOut({ showModal, handleClose }) {
                                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                                     />
-                                    <LocationMarker />
+                                    <LocationMarker
+                                        position={location}
+                                        onPick={(lat, lng) => {
+                                            setLocation([lat, lng]);
+                                            fetchAddress(lat, lng);
+                                        }}
+                                    />
                                 </MapContainer>
                             </div>
 

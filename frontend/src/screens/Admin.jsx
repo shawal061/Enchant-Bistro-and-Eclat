@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Badge, Button, Form, Modal, Spinner, Tab, Table, Tabs } from "react-bootstrap";
 import { api } from "../api";
@@ -276,7 +276,7 @@ export default function Admin() {
     <div className="container mt-4">
       <div className="d-flex align-items-center mb-3">
         <Link to="/">
-          <img src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"} alt="Logo" style={{ maxWidth: 75, maxHeight: 75 }} />
+          <img src="/logo/Clear Logo.png" alt="Logo" style={{ maxWidth: 75, maxHeight: 75 }} />
         </Link>
         <h2 className="ms-3 mb-0">Admin</h2>
       </div>

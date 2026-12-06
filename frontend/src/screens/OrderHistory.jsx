@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../components/AuthContext';
@@ -71,7 +71,7 @@ export default function OrderHistory() {
                     <span>
                         <Link to="/">
                             <img
-                                src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+                                src="/logo/Clear Logo.png"
                                 alt="Logo"
                                 className="navbar-brand"
                                 style={{ maxWidth: "75px", maxHeight: "75px" }}
@@ -93,7 +93,7 @@ export default function OrderHistory() {
                 <span>
                     <Link to="/">
                         <img
-                            src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+                            src="/logo/Clear Logo.png"
                             alt="Logo"
                             className="navbar-brand"
                             style={{ maxWidth: "75px", maxHeight: "75px" }}

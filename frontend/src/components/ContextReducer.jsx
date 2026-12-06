@@ -5,7 +5,7 @@ const CartDispatchContext = createContext();
 
 export const reducer = (state, action) => {
     switch (action.type) {
-        case "ADD":
+        case "ADD": {
             // If item exists, increase the quantity
             const existingItem = state.find((item) => item.id === action.id && item.size === action.size);
             if (existingItem) {
@@ -17,6 +17,7 @@ export const reducer = (state, action) => {
             }
             // If item does not exist, add it to the cart
             return [...state, { id: action.id, name: action.name, qty: Number(action.qty), size: action.size, price: action.price, img: action.img }];
+        }
 
         case "REMOVE":
             // Remove item based on both ID and size

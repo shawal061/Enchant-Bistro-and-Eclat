@@ -1,4 +1,3 @@
-import React from "react";
 import '../css/searchbar.css';
 
 export default function Carousels({ search, setSearch }) {
@@ -15,7 +14,7 @@ export default function Carousels({ search, setSearch }) {
           {/* Carousel Image 1 */}
           <div className="carousel-item active">
             <img
-              src={`${process.env.PUBLIC_URL}/carousel/11.avif`}
+              src="/carousel/11.avif"
               className="d-block w-100 container-fluid"
               style={{ objectFit: "contain", width: "100%", maxHeight: "450px" }}
               alt="..."
@@ -25,7 +24,7 @@ export default function Carousels({ search, setSearch }) {
           {/* Carousel Image 2 */}
           <div className="carousel-item">
             <img
-              src={`${process.env.PUBLIC_URL}/carousel/22.avif`}
+              src="/carousel/22.avif"
               className="d-block w-100 container-fluid"
               style={{ objectFit: "contain", width: "100%", maxHeight: "450px" }}
               alt="..."
@@ -35,7 +34,7 @@ export default function Carousels({ search, setSearch }) {
           {/* Carousel Image 3 */}
           <div className="carousel-item">
             <img
-              src={`${process.env.PUBLIC_URL}/carousel/33.avif`}
+              src="/carousel/33.avif"
               className="d-block w-100 container-fluid"
               style={{ objectFit: "contain", width: "100%", maxHeight: "450px" }}
               alt="..."
@@ -45,7 +44,7 @@ export default function Carousels({ search, setSearch }) {
           {/* Carousel Image 4 */}
           <div className="carousel-item">
             <img
-              src={`${process.env.PUBLIC_URL}/carousel/44.avif`}
+              src="/carousel/44.avif"
               className="d-block w-100 container-fluid"
               style={{ objectFit: "contain", width: "100%", maxHeight: "450px" }}
               alt="..."
@@ -55,7 +54,7 @@ export default function Carousels({ search, setSearch }) {
           {/* Carousel Image 5 */}
           <div className="carousel-item">
             <img
-              src={`${process.env.PUBLIC_URL}/carousel/55.avif`}
+              src="/carousel/55.avif"
               className="d-block w-100 container-fluid"
               style={{ objectFit: "contain", width: "100%", maxHeight: "450px" }}
               alt="..."

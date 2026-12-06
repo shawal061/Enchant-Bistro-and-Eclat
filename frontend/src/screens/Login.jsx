@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
@@ -140,7 +140,7 @@ export default function Login() {
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
           <Link to="/">
             <img
-              src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+              src="/logo/Clear Logo.png"
               alt="Logo"
               className="navbar-brand"
               style={{ maxWidth: "100px", maxHeight: "100px" }} // Smaller logo

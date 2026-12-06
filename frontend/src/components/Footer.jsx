@@ -19,7 +19,6 @@
 //   );
 // }
 
-import React from 'react';
 import { Link } from "react-router-dom";
 import { MDBFooter, MDBContainer, MDBRow, MDBCol, MDBIcon } from 'mdb-react-ui-kit';
 import 'mdb-react-ui-kit/dist/css/mdb.min.css';
@@ -53,7 +52,7 @@ export default function Footer() {
               <h6 className='text-uppercase fw-bold mb-4 d-flex align-items-center'>
                 <Link to="/">
                   <img
-                    src={process.env.PUBLIC_URL + "/logo/Clear Logo.png"}
+                    src="/logo/Clear Logo.png"
                     alt="Logo"
                     className="navbar-brand"
                     style={{ maxWidth: "50px", maxHeight: "50px", marginRight: "10px" }}

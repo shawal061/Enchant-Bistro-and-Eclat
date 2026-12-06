@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { reducer } from './ContextReducer';
 
 const burger = { id: 'b1', name: 'Burger', size: 'half', qty: 1, price: 130, img: 'x.png' };
