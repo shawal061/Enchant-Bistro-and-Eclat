@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Form, Modal, Spinner, Tab, Table, Tabs } from "re
 import { api } from "../api";
 import { useAuth } from "../components/AuthContext";
 import { STATUS_LABELS, STATUS_STYLES } from "../orderStatus";
+import { formatPrice } from "../format";
 
 const EMPTY_ITEM = {
   CategoryName: "",
@@ -69,8 +70,8 @@ function OrdersTab({ onError }) {
   return (
     <>
       <Form.Select
-        className="my-3"
-        style={{ maxWidth: 260 }}
+        className="my-3 admin-filter"
+        aria-label="Filter orders by status"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       >
@@ -82,9 +83,9 @@ function OrdersTab({ onError }) {
         ))}
       </Form.Select>
       {orders.length === 0 ? (
-        <p>No orders.</p>
+        <p className="text-muted-ink">No orders with this status.</p>
       ) : (
-        <Table responsive hover size="sm">
+        <Table responsive hover className="admin-table align-middle">
           <thead>
             <tr>
               <th>Date</th>
@@ -101,7 +102,7 @@ function OrdersTab({ onError }) {
                 <td>{new Date(order.date).toLocaleString()}</td>
                 <td>
                   {order.userId ? order.userId.name : "(deleted user)"}
-                  <div className="small text-muted">
+                  <div className="small text-muted-ink">
                     {order.phone} {order.email}
                   </div>
                 </td>
@@ -112,7 +113,7 @@ function OrdersTab({ onError }) {
                     </div>
                   ))}
                 </td>
-                <td>${order.totalPrice}</td>
+                <td className="price">{formatPrice(order.totalPrice)}</td>
                 <td className="small">{order.address}</td>
                 <td>
                   <Badge bg={STATUS_STYLES[order.status || "placed"]} className="mb-1">
@@ -202,12 +203,12 @@ function MenuTab({ onError }) {
     <>
       <Button
         className="my-3"
-        variant="success"
+        variant="primary"
         onClick={() => setEditing({ ...EMPTY_ITEM, sizes: [...EMPTY_ITEM.sizes] })}
       >
         Add menu item
       </Button>
-      <Table responsive hover size="sm">
+      <Table responsive hover className="admin-table align-middle">
         <thead>
           <tr>
             <th>Name</th>
@@ -223,13 +224,13 @@ function MenuTab({ onError }) {
               <td>{item.CategoryName}</td>
               <td>
                 {Object.entries((item.options && item.options[0]) || {})
-                  .map(([size, price]) => `${size}: $${price}`)
+                  .map(([size, price]) => `${size}: ${formatPrice(price)}`)
                   .join(", ")}
               </td>
               <td className="text-end text-nowrap">
                 <Button
                   size="sm"
-                  variant="outline-primary"
+                  variant="outline-dark"
                   className="me-2"
                   onClick={() => setEditing(toForm(item))}
                 >
@@ -244,7 +245,7 @@ function MenuTab({ onError }) {
         </tbody>
       </Table>
 
-      <Modal show={Boolean(editing)} onHide={() => setEditing(null)} size="lg">
+      <Modal show={Boolean(editing)} onHide={() => setEditing(null)} size="lg" fullscreen="sm-down">
         {editing && (
           <Form onSubmit={save}>
             <Modal.Header closeButton>
@@ -334,10 +335,10 @@ function MenuTab({ onError }) {
               </Button>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onClick={() => setEditing(null)}>
+              <Button variant="outline-dark" onClick={() => setEditing(null)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="success" disabled={saving}>
+              <Button type="submit" variant="primary" disabled={saving}>
                 {saving ? "Saving..." : "Save"}
               </Button>
             </Modal.Footer>
@@ -361,27 +362,29 @@ export default function Admin() {
 
   if (!user.isAdmin) {
     return (
-      <div className="container mt-5">
-        <p>This page is for restaurant admins only.</p>
-        <Link to="/">Back to the menu</Link>
+      <div className="container">
+        <div className="empty-state">
+          <h1 className="h2">Admins only</h1>
+          <p className="text-muted-ink">
+            This page is for restaurant staff. Your account doesn’t have access.
+          </p>
+          <Link to="/" className="btn btn-primary">
+            Go to the menu
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex align-items-center mb-3">
-        <Link to="/">
-          <img src="/logo/Clear Logo.png" alt="Logo" style={{ maxWidth: 75, maxHeight: 75 }} />
-        </Link>
-        <h2 className="ms-3 mb-0">Admin</h2>
-      </div>
+    <div className="container page admin-page">
+      <h1 className="page-title">Admin</h1>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError("")}>
           {error}
         </Alert>
       )}
-      <Tabs defaultActiveKey="orders" className="mb-2">
+      <Tabs defaultActiveKey="orders" className="mb-2 admin-tabs">
         <Tab eventKey="orders" title="Orders">
           <OrdersTab onError={setError} />
         </Tab>
