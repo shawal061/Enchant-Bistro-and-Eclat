@@ -1,7 +1,8 @@
 # Changes: December 2026 cleanup
 
 Fixes and restructuring after a full review of the project. The work is split into four
-stacked pull requests. **Merge them in order: #1 → #2 → #3 → #4.**
+stacked pull requests (#1 → #4, all merged), followed by #5, which moves everything out of `my_app/`.
+File paths in the tables below are written for the new layout (`backend/…` at the repo root, front-end files under `frontend/`).
 
 ## ⚠️ Do this yourself
 
@@ -10,7 +11,7 @@ stacked pull requests. **Merge them in order: #1 → #2 → #3 → #4.**
    Removing them from the code doesn't remove them from history. (When this was written,
    the cluster's hostname no longer resolved, so the cluster may already be deleted. If so,
    create a new one.)
-2. Create `my_app/backend/.env` from `my_app/backend/.env.example` with the new connection
+2. Create `backend/.env` from `backend/.env.example` with the new connection
    string and a new random `JWT_SECRET`, then run `npm run seed` to load the menu.
 3. Optional: purge the old secrets from git history (e.g. `git filter-repo`) and force-push.
    This wasn't done automatically because it rewrites published history.
@@ -20,15 +21,15 @@ stacked pull requests. **Merge them in order: #1 → #2 → #3 → #4.**
 | Change | Files |
 |---|---|
 | MongoDB URI and JWT secret moved from source code to environment variables (`dotenv`); server refuses to start without them | `backend/config.js`, `backend/db.js`, `backend/routes/CreateUser.js`, `backend/routes/OrderAPI.js`, `backend/.env.example`, `.gitignore` |
-| Leaked credentials removed from notes | `notes.txt` |
+| Leaked credentials removed from notes | `docs/notes.txt` |
 | Login tokens expire (`JWT_EXPIRES_IN`, default 7 days) | `backend/routes/CreateUser.js` |
 | Auth middleware: verifies `authToken`, returns 401 for missing/invalid/expired tokens (order history used to return 500) | `backend/middleware/auth.js` |
 | `/save-order` now requires login. It used to accept any `userId` and price from anyone | `backend/routes/OrderAPI.js` |
 | Prices and totals are computed on the server from the menu; size and quantity are validated | `backend/utils/pricing.js` |
 | `/save-order` and `/reorder` share one handler; user comes from the token; address required | `backend/routes/OrderAPI.js` |
 | Orders store unit price and `foodId` | `backend/models/Order.js` |
-| Checkout sends the token, only clears the cart after the order is saved, redirects to login on 401 | `src/screens/CheckOut.js` |
-| Reorder sends only items and address | `src/screens/OrderHistory.js` |
+| Checkout sends the token, only clears the cart after the order is saved, redirects to login on 401 | `frontend/src/screens/CheckOut.js` |
+| Reorder sends only items and address | `frontend/src/screens/OrderHistory.js` |
 
 ## PR #2: Backend restructure
 
@@ -48,23 +49,32 @@ stacked pull requests. **Merge them in order: #1 → #2 → #3 → #4.**
 
 | Change | Files |
 |---|---|
-| API URL configurable via `REACT_APP_API_URL` instead of hard-coded `localhost:5000` in five screens | `src/config.js`, `.env.example`, all screens |
-| **Cart total bug:** price × qty was multiplied by qty again (2 × $130 showed $520), and prices went stale when quantity changed. Cart now stores the unit price | `src/components/Cards.js`, `src/screens/Cart.js`, `src/screens/CheckOut.js` |
-| Unique list keys for the same item in different sizes; size shown at checkout | `src/screens/Cart.js`, `src/screens/CheckOut.js` |
-| Auth token no longer printed to the browser console; menu/cart debug logs removed | `src/screens/Login.js`, `src/screens/Home.js`, `src/components/Cards.js` |
-| Menu fetched with GET and HTTP errors reported | `src/screens/Home.js` |
-| Empty footer social links fixed (lint errors) | `src/components/Footer.js` |
-| Empty `Testing.js` and broken default `App.test.js` removed; cart reducer tests added | `src/components/ContextReducer.test.js` |
+| API URL configurable via `REACT_APP_API_URL` instead of hard-coded `localhost:5000` in five screens | `frontend/src/config.js`, `frontend/.env.example`, all screens |
+| **Cart total bug:** price × qty was multiplied by qty again (2 × $130 showed $520), and prices went stale when quantity changed. Cart now stores the unit price | `frontend/src/components/Cards.js`, `frontend/src/screens/Cart.js`, `frontend/src/screens/CheckOut.js` |
+| Unique list keys for the same item in different sizes; size shown at checkout | `frontend/src/screens/Cart.js`, `frontend/src/screens/CheckOut.js` |
+| Auth token no longer printed to the browser console; menu/cart debug logs removed | `frontend/src/screens/Login.js`, `frontend/src/screens/Home.js`, `frontend/src/components/Cards.js` |
+| Menu fetched with GET and HTTP errors reported | `frontend/src/screens/Home.js` |
+| Empty footer social links fixed (lint errors) | `frontend/src/components/Footer.js` |
+| Empty `Testing.js` and broken default `App.test.js` removed; cart reducer tests added | `frontend/src/components/ContextReducer.test.js` |
 
 ## PR #4: Repository hygiene and docs
 
 | Change | Files |
 |---|---|
 | `.gitattributes` enforces LF line endings, so Windows checkouts stop showing every file as modified | `.gitattributes` |
-| Notes and screenshot moved to `my_app/docs/` | `docs/notes.txt`, `docs/mongo_problem_solution.png` |
-| Stale UTF-16 directory dumps removed | `tree.txt`, `my_app/tree.txt` |
-| Project README with structure and setup; CRA boilerplate README removed | `README.md`, `my_app/README.md` |
+| Notes and screenshot moved to a `docs/` folder | `docs/notes.txt`, `docs/mongo_problem_solution.png` |
+| Stale UTF-16 directory dumps removed | `tree.txt`, `my_app/tree.txt` (old layout) |
+| Project README with structure and setup; CRA boilerplate README removed | `README.md`, `my_app/README.md` (old layout) |
 | This file | `CHANGES.md` |
+
+## PR #5: Separate front end and back end at the repo root
+
+| Change | Files |
+|---|---|
+| The `my_app/` wrapper folder is gone. The React app moved to `frontend/`; `backend/` and `docs/` moved to the root | everything (renames only, history preserved) |
+| One root `.gitignore` covering both projects | `.gitignore` (was `my_app/.gitignore`) |
+| Package names `my_app` / `backend` renamed to `enchante-bistro-frontend` / `enchante-bistro-backend` | `frontend/package.json`, `backend/package.json` and their lockfiles |
+| README, `.env.example` and notes updated for the new paths | `README.md`, `frontend/.env.example`, `docs/notes.txt` |
 
 ## Behaviour changes to know about
 
