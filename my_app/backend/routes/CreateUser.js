@@ -12,7 +12,8 @@ const { jwtSecret, jwtExpiresIn } = require('../config');
 
 router.post("/createuser", [
     // express-validator
-    body('name').isLength({ min: 5 }),
+    body('name').trim().isLength({ min: 5 }),
+    body('location').trim().notEmpty(),
     body('email').isEmail(),
     body('password', 'Minimum password length is 5.').isLength({ min: 5 })
 ],
@@ -25,32 +26,34 @@ router.post("/createuser", [
             return res.status(400).json({ errors: errors.array() })
         }
 
-        // Added unique email per account property
-        User.findOne({ email: req.body.email }).then(async (result) => {
-            if (result) {  // result will be 'null' if no user is found
-                res.status(400).json({
+        try {
+            // One account per email
+            const existing = await User.findOne({ email: req.body.email });
+            if (existing) {
+                return res.status(400).json({
                     success: false,
                     message: "User with this email already exists",
                 });
-            } else {
-                // Encrypting password and adding user to the database
-                const salt = await bcrypt.genSalt(10);
-                let secPassword = await bcrypt.hash(req.body.password, salt);
-
-                try {
-                    await User.create({
-                        name: req.body.name,
-                        password: secPassword,
-                        email: req.body.email,
-                        location: req.body.location
-                    })
-                    res.json({ success: true });
-                } catch (error) {
-                    console.log(error)
-                    res.status(500).json({ success: false, message: "Server Error" });
-                }
             }
-        })
+
+            // Hash the password before storing it
+            const salt = await bcrypt.genSalt(10);
+            const secPassword = await bcrypt.hash(req.body.password, salt);
+
+            await User.create({
+                name: req.body.name,
+                password: secPassword,
+                email: req.body.email,
+                location: req.body.location
+            });
+            return res.json({ success: true });
+        } catch (error) {
+            if (error.code === 11000) { // unique index: two signups at once
+                return res.status(400).json({ success: false, message: "User with this email already exists" });
+            }
+            console.error(error);
+            return res.status(500).json({ success: false, message: "Server Error" });
+        }
     })
 
 router.post("/loginuser", [
@@ -85,8 +88,8 @@ router.post("/loginuser", [
         const authToken = jwt.sign(data, jwtSecret, { expiresIn: jwtExpiresIn });
         return res.json({ success: true, authToken: authToken });
     } catch (error) {
-        console.log(error);
-        res.json({ success: false });
+        console.error(error);
+        res.status(500).json({ success: false, message: "Server Error" });
     }
 });
 
