@@ -1,8 +1,9 @@
 # Changes
 
-Two rounds of work, both December 2026. Things only the owner can do are in
+Three rounds of work, all December 2026. Things only the owner can do are in
 [TODO-OWNER.md](TODO-OWNER.md).
 
+- [Round 3: UI/UX redesign (#11–#12)](#round-3-uiux-redesign-11-12)
 - [Round 2: security, admin, tooling, deployment (#6–#10)](#round-2-security-admin-tooling-deployment-6-10)
 - [Round 1: cleanup (#1–#5)](#round-1-cleanup-1-5)
 
@@ -193,4 +194,71 @@ Five stacked pull requests. **Merge in order: #6 → #7 → #8 → #9 → #10.**
   menu, cart total, checkout with map and address lookup, order history, admin status change and
   menu editing. That run found and fixed the navbar, map tile, placeholder and `/me` issues above.
 - Branch cleanup dry-run against this repository selected exactly the five merged round-1 branches.
+
+# Round 3: UI/UX redesign (#11–#12)
+
+A redesign of the whole front end for phones first, then tablets and desktops. Two stacked pull
+requests. **Merge in order: #11 → #12.** Paths are from `frontend/` unless shown otherwise.
+
+**Design direction.** A delivery menu for a Chattogram kitchen, used mostly on phones. Ink navy
+(`#1E2B3C`) for text, saffron (`#E59A1F`) for the main action buttons (with dark text for
+contrast), and an off-white page. The restaurant name and the category headings use Young Serif.
+Everything else uses Figtree. The design is meant to be quiet: bordered surfaces, no decorative
+animation, and shadows only on things that float (dialogs, toasts, the cart bar). The patterns
+are the ones people know from delivery apps: dish rows with the photo on the right, sticky
+category chips, a bottom sheet to choose a size, and a floating "View cart" bar.
+
+## PR #11: UI/UX redesign
+
+| Change | Files |
+|---|---|
+| MDB UI kit, Font Awesome and the Bootstrap JS bundle removed. Sass added so Bootstrap is themed from its source; Lucide icons; fonts self-hosted from Fontsource (no Google Fonts request). Testing Library and jsdom added. `npm audit`: 0 vulnerabilities | `package.json`, `package-lock.json`, `vite.config.js` |
+| Design tokens (colour, type, radii) and one Sass entry that themes Bootstrap, then adds styles for base, layout, menu, commerce (cart, checkout, orders, admin) and auth. Replaces `index.css`, `App.css` and `css/searchbar.css` | `src/styles/*`, `src/main.jsx` |
+| Accessibility basics: visible keyboard focus everywhere, a "Skip to content" link, `prefers-reduced-motion` respected, labelled controls, `aria-live` for toasts and validation, and main buttons at least 40px tall | `src/styles/_base.scss`, components |
+| **App shell:** sticky header with brand, links, account menu and a cart button showing count and total. Phones get an off-canvas menu. Footer rebuilt. One shared layout instead of a navbar and footer on every screen. The page scrolls to the top on route change | `src/components/Layout.jsx`, `Header.jsx`, `Footer.jsx` (was `Navbar.jsx`) |
+| **Toasts** replace `alert()` for "Added to cart", "Order placed", "Logged out" and errors | `src/components/ToastContext.jsx` |
+| Prices go through `Intl.NumberFormat` (`VITE_CURRENCY`, default USD) and use tabular figures | `src/format.js` |
+| **Menu:** a short hero instead of the carousel. A search field with a clear button. Sticky, horizontally scrolling category chips that follow the section on screen and jump to a section on tap. Dish rows in one column on phones and two on large screens. Loading skeletons, an error state with "Try again", and a "no matches" state | `src/screens/Home.jsx`, `src/components/menu/*` (was `Cards.jsx`, `Carousels.jsx`) |
+| **Dish dialog:** a bottom sheet on phones, a centred dialog on larger screens. Sizes are radio cards with prices, plus a quantity stepper and an "Add to cart" button that shows the price | `src/components/menu/ItemDialog.jsx` |
+| Phones get a floating "View cart (n items) $total" bar once the cart has items | `src/components/menu/CartBar.jsx` |
+| **Cart page:** quantity steppers (the last minus removes the line), line totals, an order summary that stays in view on large screens, an empty state, and a sticky checkout button on phones | `src/screens/Cart.jsx` |
+| **Checkout page** (`/checkout`) replaces the modal. Delivery map, address, contact and payment are separate sections. Inline errors focus the first problem field. The account email is prefilled. A summary column and a sticky "Place order" bar on phones. Logged-out users are sent to login and brought back afterwards | `src/screens/Checkout.jsx` (was `CheckOut.jsx`) |
+| Map split out and lazy-loaded with Leaflet. It shows status messages ("Finding the address…", "Couldn't find an address there") and fills in the address field | `src/components/checkout/DeliveryMap.jsx` |
+| `/api/me` (and the session) now include the email, for the checkout prefill | `backend/routes/auth.js`, `backend/test/auth.test.js` |
+| **Login and signup:** a split layout (photo beside the form on large screens), labels and autocomplete, a show-password toggle, inline errors, a message explaining why login is needed, and a return to the previous page. Signup ticks off the password rules as you type | `src/screens/Login.jsx`, `Signup.jsx`, `src/components/AuthLayout.jsx`, `PasswordInput.jsx` |
+| **My orders** (`/orders`, and `/order-history` redirects there): status pill, a progress track (placed → preparing → out for delivery → delivered), item lines, "Order again", and an empty state | `src/screens/Orders.jsx` (was `OrderHistory.jsx`), `src/orderStatus.js` |
+| 404 page for unknown routes | `src/screens/NotFound.jsx`, `src/App.jsx` |
+| Admin restyled to match. The item editor is full screen on phones, prices are formatted, and there is an "Admins only" state | `src/screens/Admin.jsx` |
+| Two carousel photos kept (hero and login). Seven unused images and the signup background removed | `public/images/*`, `public/carousel/` (removed) |
+| Component tests (jsdom and Testing Library) for the dish dialog (default size, price, quantity limits) and the cart (empty state, steppers, removal), plus tests for price formatting | `src/components/menu/ItemDialog.test.jsx`, `src/screens/Cart.test.jsx`, `src/format.test.js` |
+
+## PR #12: App icons, page metadata and docs
+
+| Change | Files |
+|---|---|
+| Favicon and app icons were still the Create React App (React logo) icons. They are now made from the restaurant logo, with an Apple touch icon added | `public/favicon.ico`, `public/logo192.png`, `public/logo512.png`, `public/apple-touch-icon.png` |
+| Manifest named after the restaurant (it was "Create React App Sample") and themed. Page title, description and theme colour updated, `viewport-fit=cover` for phones with notches, and a clearer no-JavaScript message | `public/manifest.json`, `index.html` |
+| `VITE_CURRENCY` documented; Playwright output ignored | `.env.example`, `/.gitignore` |
+| README project structure updated; owner tasks for photos, contact details and currency; this section | `/README.md`, `/TODO-OWNER.md`, `/CHANGES.md` |
+
+## Behaviour changes in round 3
+
+- Checkout is its own page (`/checkout`) instead of a pop-up over the cart.
+- Order history moved to `/orders`; old `/order-history` links redirect.
+- Adding a dish now goes through the dish dialog (size + quantity), not inline controls on each card.
+- After logging in or signing up you return to where you were (for example checkout), not the home page.
+- Unknown URLs show a 404 page instead of a blank screen.
+- Prices are formatted by the browser's locale. Set `VITE_CURRENCY` to change the currency (see TODO-OWNER.md).
+
+## Verification in round 3
+
+- Front end: lint and Prettier clean; 12 tests pass (5 cart reducer, 3 dish dialog, 2 cart page, 2 format); production build succeeds. Main bundle 285 kB (93 kB gzip), down from 332 kB. Leaflet (160 kB) loads only on checkout.
+- Backend: 28 API tests pass.
+- Browser test of the production setup (built app served by the API, in-memory MongoDB, seeded menu)
+  at 390 × 844 (phone) and 1366 × 850 (desktop): menu, search, category jump, dish sheet,
+  add-to-cart toast and cart bar, cart steppers, checkout redirect to signup and back, inline
+  validation, order placed, My orders, mobile menu, account menu logout, admin, and login.
+  No horizontal scrolling at phone width. That run found and fixed: category chips cancelling the
+  page scroll, logout from `/admin` landing on login, the fixed bars covering the footer, grey form
+  fields, an image preload wasted on every page, and a hero too tall on phones.
 
