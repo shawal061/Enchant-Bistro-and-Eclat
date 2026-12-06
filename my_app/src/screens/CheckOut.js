@@ -38,7 +38,7 @@ export default function CheckOut({ showModal, handleClose }) {
 
     // Leaflet map event to get user's selected location
     function LocationMarker() {
-        const map = useMapEvents({
+        useMapEvents({
             click(e) {
                 const { lat, lng } = e.latlng;
                 setLocation([lat, lng]);
@@ -129,8 +129,8 @@ export default function CheckOut({ showModal, handleClose }) {
                         <h6>Your Cart</h6>
                         <ul className="list-group mb-3">
                             {cartItems.map((item) => (
-                                <li key={item.id} className="list-group-item d-flex justify-content-between align-items-center">
-                                    {item.name} (x{item.qty})
+                                <li key={`${item.id}-${item.size}`} className="list-group-item d-flex justify-content-between align-items-center">
+                                    {item.name} ({item.size}, x{item.qty})
                                     <span>${item.price * item.qty}</span>
                                 </li>
                             ))}
