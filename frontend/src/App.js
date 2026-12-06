@@ -4,11 +4,13 @@ import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Signup from "./screens/Signup";
 import { CartProvider } from "./components/ContextReducer";
+import { AuthProvider } from "./components/AuthContext";
 import Cart from "./screens/Cart";
 import OrderHistory from './screens/OrderHistory';
 
 function App() {
   return (
+    <AuthProvider>
     <CartProvider>
       <Router>
         <div>
@@ -22,6 +24,7 @@ function App() {
         </div>
       </Router>
     </CartProvider>
+    </AuthProvider>
   );
 }
 

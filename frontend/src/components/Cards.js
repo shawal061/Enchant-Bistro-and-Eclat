@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
 import { useDispatch } from "./ContextReducer";
+import { useAuth } from "./AuthContext";
 import { useNavigate } from 'react-router-dom';
 
 export default function Cards(props) {
@@ -12,6 +13,7 @@ export default function Cards(props) {
     const [showFullDesc, setShowFullDesc] = useState(false);
     const [showAddedMessage, setShowAddedMessage] = useState(false);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const handleAddToCart = async () => {
         const newItem = {
@@ -112,7 +114,7 @@ export default function Cards(props) {
                         <div className="d-inline fs-5 fw-bold">${finalPrice}/-</div>
                     </div>
                     <hr />
-                    {localStorage.getItem("authToken") ? (
+                    {user ? (
                         <>
                             <button
                                 className="btn btn-success"

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../config";
+import { api } from "../api";
+import { useAuth } from "../components/AuthContext";
 
 export default function Login() {
   // Container Style with Gradient Background
@@ -100,23 +101,17 @@ export default function Login() {
   });
 
   let navigate = useNavigate();
+  const { setUser } = useAuth();
 
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`${API_BASE_URL}/loginuser`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
-    });
-    const json = await response.json();
-    if (!json.success) {
-      alert("Enter valid credentials!");
-    } else {
-      localStorage.setItem("authToken", json.authToken);
+    try {
+      const json = await api("/loginuser", { method: "POST", body: credentials });
+      setUser(json.user); // the session cookie was set by the server
       navigate("/");
+    } catch (error) {
+      alert(error.message);
     }
   };
 
