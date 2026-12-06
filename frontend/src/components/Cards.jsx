@@ -4,6 +4,15 @@ import { useDispatch } from "./ContextReducer";
 import { useAuth } from "./AuthContext";
 import { useNavigate } from "react-router-dom";
 
+const FALLBACK_IMG = "/placeholder-dish.svg";
+
+// Show a neutral placeholder if a menu photo link is broken
+function showFallbackImage(event) {
+  if (!event.currentTarget.src.endsWith(FALLBACK_IMG)) {
+    event.currentTarget.src = FALLBACK_IMG;
+  }
+}
+
 export default function Cards(props) {
   let dispatch = useDispatch();
   let options = props.options;
@@ -57,7 +66,8 @@ export default function Cards(props) {
     <div className="mb-4">
       <div className="card mt-3 mb-3" style={{ width: "100%", height: "625px" }}>
         <img
-          src={props.imgSrc}
+          src={props.imgSrc || FALLBACK_IMG}
+          onError={showFallbackImage}
           className="card-img-top"
           alt={props.foodName}
           style={{ height: "200px", objectFit: "cover" }}
@@ -141,7 +151,8 @@ export default function Cards(props) {
           </Modal.Header>
           <Modal.Body>
             <img
-              src={props.imgSrc}
+              src={props.imgSrc || FALLBACK_IMG}
+              onError={showFallbackImage}
               className="card-img-top"
               alt={props.foodName}
               style={{ height: "250px", objectFit: "contain" }}

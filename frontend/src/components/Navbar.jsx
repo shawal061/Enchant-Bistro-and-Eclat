@@ -20,10 +20,22 @@ export default function Navbar() {
     <>
       {/* A Navbar is chosen from bootstrap templates */}
       <nav
-        className="navbar navbar-expand-lg navbar-dark sticky-top bg-white"
+        className="navbar navbar-expand-lg navbar-light sticky-top bg-white"
         style={{ zIndex: 1000 }}
       >
         <div className="container-fluid">
+          {/* Menu button for narrow screens (the links collapse below 992px) */}
+          <button
+            className="navbar-toggler ms-auto"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span className="navbar-toggler-icon" />
+          </button>
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               <li className="nav-item">
