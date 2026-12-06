@@ -1,119 +1,131 @@
-import { lazy, Suspense, useState } from "react";
-import { useCart, useDispatch } from "../components/ContextReducer";
-import { Link } from "react-router-dom";
-// The checkout map (Leaflet) is only downloaded when checkout opens
-const CheckOut = lazy(() => import("./CheckOut"));
+import { Link, useNavigate } from "react-router-dom";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { useCart, useDispatch, cartSummary } from "../components/ContextReducer";
+import DishImage from "../components/menu/DishImage";
+import { sizeLabel } from "../components/menu/sizes";
+import { MAX_QTY } from "../components/menu/ItemDialog";
+import { formatPrice, pluralize } from "../format";
 
 export default function Cart() {
-  const cartItems = useCart();
+  const items = useCart();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { count, total } = cartSummary(items);
 
-  // Modal state to show/hide
-  const [showModal, setShowModal] = useState(false);
+  const setQty = (item, qty) => dispatch({ type: "UPDATE_QTY", id: item.id, size: item.size, qty });
+  const remove = (item) => dispatch({ type: "REMOVE", id: item.id, size: item.size });
 
-  // Calculate total price
-  const totalPrice = cartItems.reduce(
-    (total, item) => total + (item.price || 0) * (item.qty || 1),
-    0,
-  );
-
-  // Handle removing item from cart
-  const handleRemoveFromCart = (id, size) => {
-    dispatch({ type: "REMOVE", id, size });
-  };
-
-  // Handle quantity change
-  const handleQuantityChange = (id, size, qty) => {
-    if (parseInt(qty) > 0) {
-      dispatch({ type: "UPDATE_QTY", id, qty: parseInt(qty), size });
-    }
-  };
+  if (!items.length) {
+    return (
+      <div className="container">
+        <div className="empty-state">
+          <ShoppingBag size={44} aria-hidden />
+          <h1 className="h2">Your cart is empty</h1>
+          <p className="text-muted-ink">
+            Pick a few dishes from the menu and they’ll show up here.
+          </p>
+          <Link to="/" className="btn btn-primary btn-lg">
+            Browse the menu
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="container mt-5">
-      <Link to="/" style={{ display: "inline-block" }}>
-        <img
-          src="/logo/Clear Logo.png"
-          alt="Logo"
-          className="navbar-brand"
-          style={{ maxWidth: "75px", maxHeight: "75px" }}
-        />
-      </Link>
-      <h2>My Cart</h2>
-      {cartItems.length === 0 ? (
-        <p>Your cart is empty.</p>
-      ) : (
-        <div className="row mt-3">
-          <div className="col-12">
-            <ul className="list-group">
-              {cartItems.map((item) => (
-                <li key={`${item.id}-${item.size}`} className="list-group-item">
-                  <div className="d-flex justify-content-between align-items-center">
-                    {/* Food Image */}
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      style={{
-                        width: "250px",
-                        height: "150px",
-                        objectFit: "cover",
-                        marginRight: "10px",
-                        borderRadius: "4px",
-                      }}
-                    />
-
-                    {/* Item Details */}
-                    <div className="flex-grow-1">
-                      <h5>{item.name}</h5>
-                      <p>Size: {item.size}</p>
-                      <p>
-                        Price: ${item.price} each (${item.price * item.qty} total)
-                      </p>
-                      <p>Quantity: {item.qty}</p>
-                    </div>
-
-                    {/* Quantity Input */}
-                    <div className="d-flex align-items-center">
-                      <label htmlFor="quantity" className="me-2">
-                        Quantity:
-                      </label>
-                      <input
-                        type="number"
-                        value={item.qty}
-                        onChange={(e) => handleQuantityChange(item.id, item.size, e.target.value)} // Pass size here
-                        className="form-control"
-                        min="1"
-                        style={{ width: "60px" }}
-                      />
-                    </div>
-
-                    {/* Remove Button */}
+    <div className="container page">
+      <h1 className="page-title">Your cart</h1>
+      <div className="commerce-layout">
+        <section aria-label="Items in your cart">
+          <ul className="line-items">
+            {items.map((item) => (
+              <li key={`${item.id}-${item.size}`} className="line-item">
+                <DishImage src={item.img} alt="" className="line-item-img" width="80" height="80" />
+                <div className="line-item-info">
+                  <p className="line-item-name">{item.name}</p>
+                  <p className="line-item-meta">
+                    {sizeLabel(item.size)}, {formatPrice(item.price)} each
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-link line-item-remove"
+                    onClick={() => remove(item)}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="line-item-end">
+                  <div
+                    className="stepper stepper-sm"
+                    role="group"
+                    aria-label={`Quantity of ${item.name}`}
+                  >
                     <button
-                      className="btn btn-danger ms-3"
-                      onClick={() => handleRemoveFromCart(item.id, item.size)} // Pass the size here
+                      type="button"
+                      className="btn btn-icon btn-outline-dark"
+                      onClick={() => (item.qty > 1 ? setQty(item, item.qty - 1) : remove(item))}
+                      aria-label={item.qty > 1 ? "Decrease quantity" : `Remove ${item.name}`}
                     >
-                      Remove
+                      {item.qty > 1 ? (
+                        <Minus size={16} aria-hidden />
+                      ) : (
+                        <Trash2 size={16} aria-hidden />
+                      )}
+                    </button>
+                    <output className="stepper-value">{item.qty}</output>
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-outline-dark"
+                      onClick={() => setQty(item, item.qty + 1)}
+                      disabled={item.qty >= MAX_QTY}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={16} aria-hidden />
                     </button>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  <p className="price line-item-total">{formatPrice(item.price * item.qty)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link to="/" className="btn btn-link px-0 mt-2">
+            Add more dishes
+          </Link>
+        </section>
 
-          <div className="col-12 mt-4 d-flex flex-column align-items-end">
-            <h4>Total Price: ${totalPrice}</h4>
-            <button className="btn btn-success mt-2" onClick={() => setShowModal(true)}>
-              Proceed to Checkout
-            </button>
-          </div>
-        </div>
-      )}
-      {/* Checkout Modal */}
-      {showModal && (
-        <Suspense fallback={null}>
-          <CheckOut showModal={showModal} handleClose={() => setShowModal(false)} />
-        </Suspense>
-      )}
+        <aside className="summary surface" aria-label="Order summary">
+          <h2 className="h3">Summary</h2>
+          <dl className="summary-rows">
+            <div>
+              <dt>Subtotal ({pluralize(count, "item")})</dt>
+              <dd className="price">{formatPrice(total)}</dd>
+            </div>
+            <div className="summary-total">
+              <dt>Total</dt>
+              <dd className="price">{formatPrice(total)}</dd>
+            </div>
+          </dl>
+          <p className="small text-muted-ink">Pay in cash when your order arrives.</p>
+          <button
+            type="button"
+            className="btn btn-primary btn-lg w-100 d-none d-md-block"
+            onClick={() => navigate("/checkout")}
+          >
+            Go to checkout
+          </button>
+        </aside>
+      </div>
+
+      <div className="checkout-bar d-md-none">
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-split w-100"
+          onClick={() => navigate("/checkout")}
+        >
+          <span>Go to checkout</span>
+          <span className="price">{formatPrice(total)}</span>
+        </button>
+      </div>
     </div>
   );
 }
