@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
-import { useDispatch, useCart } from "./ContextReducer";
+import { useDispatch } from "./ContextReducer";
 import { useNavigate } from 'react-router-dom';
 
 export default function Cards(props) {
     let dispatch = useDispatch();
-    let data = useCart();
     let options = props.options;
     let priceOptions = Object.keys(options);
     const [size, setSize] = useState("");
@@ -18,7 +17,7 @@ export default function Cards(props) {
         const newItem = {
             id: props._id,
             name: props.foodName,
-            price: finalPrice,
+            price: unitPrice, // per item; line totals are price * qty
             qty: parseInt(selectedQty),
             size: size,
             img: props.imgSrc
@@ -30,9 +29,6 @@ export default function Cards(props) {
             ...newItem
         });
 
-        // Log the newly added item
-        console.log("Added item:", newItem);
-        console.log("Already in Cart", data);
         //alert("Item added to cart")
 
         // Show the "Item added to cart" message
@@ -49,7 +45,8 @@ export default function Cards(props) {
     };
 
     const priceRef = useRef();
-    let finalPrice = selectedQty * parseInt(options[size]);
+    const unitPrice = parseInt(options[size]);
+    const finalPrice = selectedQty * unitPrice;
     useEffect(() => {
         setSize(priceRef.current.value)
     }, [])

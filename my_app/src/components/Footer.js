@@ -34,13 +34,13 @@ export default function Footer() {
         </div>
 
         <div>
-          <a href='' className='me-4 text-reset'>
+          <a href='https://www.facebook.com/' target='_blank' rel='noopener noreferrer' aria-label='Facebook' className='me-4 text-reset'>
             <MDBIcon fab icon="facebook-f" />
           </a>
-          <a href='' className='me-4 text-reset'>
+          <a href='https://twitter.com/' target='_blank' rel='noopener noreferrer' aria-label='Twitter' className='me-4 text-reset'>
             <MDBIcon fab icon="twitter" />
           </a>
-          <a href='' className='me-4 text-reset'>
+          <a href='https://www.instagram.com/' target='_blank' rel='noopener noreferrer' aria-label='Instagram' className='me-4 text-reset'>
             <MDBIcon fab icon="instagram" />
           </a>
         </div>

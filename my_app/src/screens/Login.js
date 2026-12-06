@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 export default function Login() {
   // Container Style with Gradient Background
@@ -103,7 +104,7 @@ export default function Login() {
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch("http://localhost:5000/api/loginuser", {
+    const response = await fetch(`${API_BASE_URL}/loginuser`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -114,7 +115,6 @@ export default function Login() {
     if (!json.success) {
       alert("Enter valid credentials!");
     } else {
-      console.log(json.authToken);
       localStorage.setItem("authToken", json.authToken);
       navigate("/");
     }

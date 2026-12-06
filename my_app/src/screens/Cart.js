@@ -43,7 +43,7 @@ export default function Cart() {
                     <div className="col-12">
                         <ul className="list-group">
                             {cartItems.map((item) => (
-                                <li key={item.id} className="list-group-item">
+                                <li key={`${item.id}-${item.size}`} className="list-group-item">
                                     <div className="d-flex justify-content-between align-items-center">
                                         {/* Food Image */}
                                         <img
@@ -62,7 +62,7 @@ export default function Cart() {
                                         <div className="flex-grow-1">
                                             <h5>{item.name}</h5>
                                             <p>Size: {item.size}</p>
-                                            <p>Price: ${item.price}</p>
+                                            <p>Price: ${item.price} each (${item.price * item.qty} total)</p>
                                             <p>Quantity: {item.qty}</p>
                                         </div>
 
