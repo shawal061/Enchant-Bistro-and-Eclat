@@ -66,9 +66,11 @@ describe("auth", () => {
 
   it("logs out", async () => {
     const agent = await signedInAgent(app, { email: "bye@example.com" });
-    assert.equal((await agent.get("/api/me")).status, 200);
+    assert.equal((await agent.get("/api/me")).body.user.name, "Test User");
     await agent.post("/api/logout");
-    assert.equal((await agent.get("/api/me")).status, 401);
+    const me = await agent.get("/api/me");
+    assert.equal(me.status, 200);
+    assert.equal(me.body.user, null);
   });
 
   it("rejects forged tokens", async () => {
