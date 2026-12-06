@@ -1,8 +1,6 @@
 const mongoose = require('mongoose');
 
-const mongoURI = 'mongodb+srv://shawal_061:shawal_061@cluster0.ts7cgjv.mongodb.net/Restaurant_MERN?retryWrites=true&w=majority';
-// /Restaurant_MERN? was added for mongoose
-// Added the new password
+const { mongoURI } = require('./config');
 
 const connectToMongo = async () => {
     try {

@@ -8,7 +8,7 @@ const { body, validationResult } = require('express-validator');
 const bcrypt = require("bcryptjs")
 
 const jwt = require('jsonwebtoken');
-const jwtSecret = "MyNameIsShawalHelloHelloHelloSadDepressed";
+const { jwtSecret, jwtExpiresIn } = require('../config');
 
 router.post("/createuser", [
     // express-validator
@@ -82,7 +82,7 @@ router.post("/loginuser", [
             }
         };
 
-        const authToken = jwt.sign(data, jwtSecret);
+        const authToken = jwt.sign(data, jwtSecret, { expiresIn: jwtExpiresIn });
         return res.json({ success: true, authToken: authToken });
     } catch (error) {
         console.log(error);

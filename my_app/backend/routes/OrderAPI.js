@@ -3,7 +3,7 @@ const router = express.Router();
 const Order = require('../models/Order');
 
 const jwt = require('jsonwebtoken');
-const jwtSecret = "MyNameIsShawalHelloHelloHelloSadDepressed"; // Use the same key as used for signing tokens
+const { jwtSecret } = require('../config');
 
 // POST: Save order
 router.post('/save-order', async (req, res) => {
