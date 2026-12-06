@@ -71,3 +71,14 @@ export const CartProvider = ({ children }) => {
 
 export const useCart = () => useContext(CartStateContext);
 export const useDispatch = () => useContext(CartDispatchContext);
+
+// Item count and total for a cart
+export function cartSummary(items) {
+  return items.reduce(
+    (sum, item) => ({
+      count: sum.count + item.qty,
+      total: sum.total + item.price * item.qty,
+    }),
+    { count: 0, total: 0 },
+  );
+}
