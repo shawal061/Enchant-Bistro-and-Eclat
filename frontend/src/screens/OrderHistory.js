@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../components/AuthContext';
+import { STATUS_LABELS, STATUS_STYLES } from '../orderStatus';
 
 export default function OrderHistory() {
     const [orders, setOrders] = useState([]);
@@ -40,14 +41,8 @@ export default function OrderHistory() {
         setLoadingOrderId(order._id);
         setOrderMessage(null);
 
-        await delay(3000);
-
         try {
-            const response = await api('/reorder', { method: 'POST', body: {
-                // Server re-prices items from the current menu
-                items: order.items.map(({ foodId, name, size, qty }) => ({ id: foodId, name, size, qty })),
-                address: order.address,
-            } });
+            const response = await api('/reorder', { method: 'POST', body: { orderId: order._id } });
 
             if (response.success) {
                 setOrderMessage({ orderId: order._id, type: 'success', message: 'Reorder successful!' });
@@ -59,7 +54,7 @@ export default function OrderHistory() {
             }
         } catch (error) {
             console.error('Error reordering:', error);
-            setOrderMessage({ orderId: order._id, type: 'error', message: 'Failed to reorder. Please try again.' });
+            setOrderMessage({ orderId: order._id, type: 'error', message: error.status === 400 ? error.message : 'Failed to reorder. Please try again.' });
         } finally {
             setLoadingOrderId(null);  // Clear loading state after processing
         }
@@ -122,7 +117,14 @@ export default function OrderHistory() {
                     <li key={order._id} className="list-group-item mb-3 shadow-sm p-3">
                         <div className="order-summary">
                             <h5 className="mb-3">Order Date: {new Date(order.date).toLocaleDateString()}</h5>
+                            <p>
+                                <strong>Status:</strong>{' '}
+                                <span className={`badge bg-${STATUS_STYLES[order.status || 'placed'] || 'secondary'}`}>
+                                    {STATUS_LABELS[order.status || 'placed'] || order.status}
+                                </span>
+                            </p>
                             <p><strong>Total Price:</strong> ${order.totalPrice}</p>
+                            <p><strong>Payment:</strong> {order.paymentMethod === 'cash' || !order.paymentMethod ? 'Cash on delivery' : order.paymentMethod}</p>
                             <p><strong>Delivery Address:</strong> {order.address}</p>
                         </div>
 

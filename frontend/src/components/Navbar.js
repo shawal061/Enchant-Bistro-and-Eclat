@@ -62,6 +62,9 @@ export default function Navbar() {
               </div>
             ) : (
               <div>
+                {user.isAdmin && (
+                  <Link to="/admin" className="btn bg-white text-primary mx-2">Admin</Link>
+                )}
                 <Link to="/order-history" className="btn bg-white text-success mx-2">Order History</Link>
                 <Link to="/cart" className="btn bg-white text-success mx-2">
                   My Cart {""}

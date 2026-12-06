@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const FoodItem = require('../models/FoodItem');
 
 const MAX_QTY_PER_ITEM = 50;
 
@@ -12,7 +12,7 @@ async function priceItems(items) {
         throw new PricingError('Order must contain at least one item.');
     }
 
-    const menu = await mongoose.connection.collection('food_items').find({}).toArray();
+    const menu = await FoodItem.find({}).lean();
     const byId = new Map(menu.map((food) => [String(food._id), food]));
     const byName = new Map(menu.map((food) => [food.name, food]));
 

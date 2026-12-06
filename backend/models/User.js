@@ -23,6 +23,11 @@ const UserSchema = new Schema({
         type: String,
         required: true
     },
+    // Admins can manage the menu and order statuses (npm run make-admin)
+    isAdmin: {
+        type: Boolean,
+        default: false
+    },
     date: {
         type: Date,
         default: Date.now

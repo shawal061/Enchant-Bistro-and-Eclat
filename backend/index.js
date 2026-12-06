@@ -28,6 +28,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api', require('./routes/auth'));
 app.use('/api', require('./routes/DisplayData'));
 app.use('/api', require('./routes/OrderAPI'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Unknown routes
 app.use((req, res) => {
