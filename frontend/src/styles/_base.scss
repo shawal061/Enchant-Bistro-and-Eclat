@@ -1,0 +1,129 @@
+// Global behaviour: focus, motion, type scale.
+
+html {
+  scroll-padding-top: calc(#{$header-height} + 4rem); // headings clear the sticky bars
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+// Type scale (major third), fluid at the top end
+h1,
+.h1 {
+  font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+  letter-spacing: -0.01em;
+}
+h2,
+.h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+}
+h3,
+.h3 {
+  font-size: 1.375rem;
+}
+
+p {
+  max-width: 68ch;
+}
+
+// Visible keyboard focus everywhere; no outline for mouse clicks
+:focus-visible {
+  outline: 3px solid $saffron;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: none; // Bootstrap's focus ring applies
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: $ink;
+  color: #fff;
+  border-radius: $radius-control;
+  &:focus {
+    top: 0.5rem;
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.btn-primary {
+  --bs-btn-hover-bg: #{$saffron-strong};
+  --bs-btn-hover-border-color: #{$saffron-strong};
+  --bs-btn-active-bg: #{$saffron-strong};
+  --bs-btn-color: #{$ink};
+  --bs-btn-hover-color: #{$ink};
+  --bs-btn-active-color: #{$ink};
+  --bs-btn-disabled-color: #{$ink};
+}
+
+.btn-ink {
+  @include button-variant($ink, $ink, #fff, $ink-soft, $ink-soft, #fff);
+}
+
+// Price figures line up in columns
+.price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.text-muted-ink {
+  color: $muted;
+}
+
+.surface {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-surface;
+}
+
+.page-title {
+  margin-bottom: 1.5rem;
+}
+
+// Square icon button (e.g. quantity +/-)
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+// Leave room for the fixed bottom bars (cart / checkout) on phones
+@include media-breakpoint-down(md) {
+  body:has(.cart-bar, .checkout-bar) .site-footer {
+    padding-bottom: 6.5rem;
+  }
+}

@@ -1,8 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min";
-import "./index.css";
+import "@fontsource-variable/figtree";
+import "@fontsource/young-serif/latin-400.css";
+import "./styles/main.scss";
 import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
