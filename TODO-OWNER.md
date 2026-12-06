@@ -57,11 +57,19 @@ deleted.
 
 ## 7. Content
 
-- [ ] Some menu photo links (iStock) are dead. The app shows a placeholder, but you should
-      replace them with your own photos: Admin → Menu → Edit → Image URL.
-- [ ] Footer contact details (New York address, info@example.com, phone numbers) and social
-      links are placeholders: edit `frontend/src/components/Footer.jsx` or tell Claude the
-      real ones.
+- [ ] **Menu photos:** 41 of the 43 dishes use photos hotlinked from iStock. Some links are
+      already dead (the app shows a placeholder), and stock photos used this way are not
+      licensed. Replace them with your own photos: Admin → Menu → Edit → Image URL.
+      Square photos of at least 600 × 600 look best in the new menu.
+- [ ] **Footer contact details:** the phone number and info@example.com are placeholders.
+      Edit `frontend/src/components/Footer.jsx` or tell Claude the real ones (an address and
+      opening hours can be added too).
+- [ ] **Hero and login photos** (`frontend/public/images/`) came from the old carousel. Make
+      sure you have the rights to them, or swap in your own photos with the same file names.
+- [ ] **Currency:** prices show as US dollars ($130 for fried rice), but the amounts look like
+      Bangladeshi taka. To show ৳/BDT, set `VITE_CURRENCY=BDT` in Render → your service →
+      Environment (it is read at build time, so redeploy after) and in `frontend/.env` for
+      local development.
 
 ## 8. Decisions for later
 

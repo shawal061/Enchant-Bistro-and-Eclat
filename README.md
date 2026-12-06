@@ -16,10 +16,14 @@ A restaurant food-ordering web app built with MongoDB, Express, React and Node.
 ```
 frontend/               React app (Vite)
 ├── index.html
-├── public/             static files: logo, carousel images, placeholder photo
+├── public/             icons, manifest, logo, photos, placeholder dish image
 └── src/
-    ├── components/     Navbar, Footer, Cards, cart context, auth context
-    ├── screens/        Home, Login, Signup, Cart, CheckOut, OrderHistory, Admin
+    ├── styles/         Sass: design tokens, Bootstrap theme, per-area styles
+    ├── components/     header, footer, layout, toasts, cart and auth contexts
+    │   ├── menu/       dish row, dish dialog, category chips, cart bar
+    │   └── checkout/   delivery map (lazy-loaded)
+    ├── screens/        Home, Cart, Checkout, Orders, Login, Signup, Admin, NotFound
+    ├── format.js       price formatting (VITE_CURRENCY)
     ├── api.js          fetch wrapper (sends the session cookie)
     └── config.js       API base URL (VITE_API_URL, default /api)
 
