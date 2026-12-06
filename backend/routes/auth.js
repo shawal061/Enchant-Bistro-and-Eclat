@@ -23,7 +23,7 @@ function sendValidationErrors(req, res) {
 }
 
 function publicUser(user) {
-    return { id: String(user._id || user.id), name: user.name };
+    return { id: String(user._id || user.id), name: user.name, isAdmin: Boolean(user.isAdmin) };
 }
 
 function setSessionCookie(res, user) {
@@ -90,8 +90,12 @@ router.post('/loginuser', authLimiter, [
 });
 
 // Who is logged in (the front end can't read the httpOnly cookie itself)
-router.get('/me', requireAuth, (req, res) => {
-    res.json({ success: true, user: req.user });
+router.get('/me', requireAuth, async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user.id).lean();
+        if (!user) return res.status(401).json({ success: false, message: 'Please log in.' });
+        res.json({ success: true, user: publicUser(user) });
+    } catch (error) { next(error); }
 });
 
 router.post('/logout', (req, res) => {
