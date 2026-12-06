@@ -1,13 +1,14 @@
 const express = require("express");
-const mongoose = require("mongoose");
+const FoodItem = require("../models/FoodItem");
+const FoodCategory = require("../models/FoodCategory");
 const router = express.Router();
 
 // Returns [foodItems, foodCategories], read fresh from the database.
 async function sendFoodData(req, res) {
   try {
     const [foodItems, foodCategories] = await Promise.all([
-      mongoose.connection.collection("food_items").find({}).toArray(),
-      mongoose.connection.collection("foodCategory").find({}).toArray(),
+      FoodItem.find({}).lean(),
+      FoodCategory.find({}).lean(),
     ]);
     res.json([foodItems, foodCategories]);
   } catch (error) {
