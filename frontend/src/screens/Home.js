@@ -3,7 +3,7 @@ import Navbar from "./../components/Navbar";
 import Footer from "../components/Footer";
 import Cards from "../components/Cards";
 import Carousels from "../components/Carousels";
-import { API_BASE_URL } from "../config";
+import { api } from "../api";
 
 export default function Home() {
   const [search, setSearch] = useState("");
@@ -12,11 +12,7 @@ export default function Home() {
 
   const loadData = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/foodData`);
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}`);
-      }
-      const data = await response.json();
+      const data = await api("/foodData");
       setFoodItem(data[0]);
       setFoodCat(data[1]);
     } catch (error) {

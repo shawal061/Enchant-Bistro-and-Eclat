@@ -2,26 +2,21 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from './ContextReducer';
 
-import { jwtDecode } from 'jwt-decode';
+import { useAuth } from './AuthContext';
 
 export default function Navbar() {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem("authToken");
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
     navigate("/");
   };
 
   // Proud of myself :')
   const cartLength = useCart().length
 
-  // Again very much proud of myself :')
-  let userName = null;
-  const token = localStorage.getItem("authToken");
-  if (token) {
-    const decodedToken = jwtDecode(token);
-    userName = decodedToken.user.name;
-  }
 
   return (
     <>
@@ -51,11 +46,11 @@ export default function Navbar() {
               </Link>
             </ul>
 
-            {localStorage.getItem("authToken")
-              ? <span className="mx-5 fs-5">Welcome <strong>{userName}</strong>!</span>
+            {user
+              ? <span className="mx-5 fs-5">Welcome <strong>{user.name}</strong>!</span>
               : ""}
 
-            {!localStorage.getItem("authToken") ? (
+            {!user ? (
               <div className="d-flex">
                 <Link className="btn bg-white text-black mx-1" to="/signup">
                   Signup
@@ -70,14 +65,15 @@ export default function Navbar() {
                 <Link to="/order-history" className="btn bg-white text-success mx-2">Order History</Link>
                 <Link to="/cart" className="btn bg-white text-success mx-2">
                   My Cart {""}
-                  <span class="badge badge-pill badge-primary text-success">{cartLength}</span>
+                  <span className="badge badge-pill badge-primary text-success">{cartLength}</span>
                 </Link>
-                <div
+                <button
+                  type="button"
                   className="btn bg-white text-danger mx-2"
                   onClick={handleLogout}
                 >
                   Logout
-                </div>
+                </button>
               </div>
             )}
           </div>

@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import axios from 'axios';
 import { useCart, useDispatch } from '../components/ContextReducer';
 import { useNavigate } from 'react-router-dom';
 import Spinner from 'react-bootstrap/Spinner';
-import { API_BASE_URL } from '../config';
+import { api } from '../api';
+import { useAuth } from '../components/AuthContext';
 
 // Create default icon for marker (Leaflet requires this)
 delete L.Icon.Default.prototype._getIconUrl;
@@ -20,6 +20,7 @@ export default function CheckOut({ showModal, handleClose }) {
     const cartItems = useCart();
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { setUser } = useAuth();
 
     // Calculate total price
     const totalPrice = cartItems.reduce((total, item) => total + (item.price * item.qty), 0);
@@ -35,6 +36,7 @@ export default function CheckOut({ showModal, handleClose }) {
     const [loading, setLoading] = useState(false); // State for loading indicator
     const [showAlert, setShowAlert] = useState(false); // State for alert visibility
     const [alertMessage, setAlertMessage] = useState(''); // State for alert message
+    const [alertType, setAlertType] = useState('danger'); // 'success' or 'danger'
 
     // Leaflet map event to get user's selected location
     function LocationMarker() {
@@ -51,9 +53,9 @@ export default function CheckOut({ showModal, handleClose }) {
     // Function to fetch the address from the coordinates using Nominatim API (Reverse Geocoding)
     const fetchAddress = async (lat, lng) => {
         try {
-            const response = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-            const address = response.data.display_name;
-            setSelectedAddress(address);
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+            const data = await response.json();
+            setSelectedAddress(data.display_name || '');
         } catch (error) {
             console.error('Error fetching address:', error);
         }
@@ -65,6 +67,7 @@ export default function CheckOut({ showModal, handleClose }) {
 
         // Validation checks for required fields
         if (!contact || !email || (!manualAddress && !selectedAddress)) {
+            setAlertType('danger');
             setAlertMessage('Please fill in all required fields: Contact, Email, and Address.');
             setShowAlert(true);
             setLoading(false); // Stop loading
@@ -81,14 +84,16 @@ export default function CheckOut({ showModal, handleClose }) {
             .then(() => {
                 // The server identifies the user from the token and prices the
                 // items itself; we only send what was ordered and where to.
-                return axios.post(`${API_BASE_URL}/save-order`, {
-                    items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
-                    address: selectedAddress || manualAddress,
-                }, {
-                    headers: { authToken: localStorage.getItem('authToken') },
+                return api('/save-order', {
+                    method: 'POST',
+                    body: {
+                        items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
+                        address: selectedAddress || manualAddress,
+                    },
                 });
             })
             .then(() => {
+                setAlertType('success');
                 setAlertMessage('Your order has been placed!');
                 setShowAlert(true);
 
@@ -101,15 +106,15 @@ export default function CheckOut({ showModal, handleClose }) {
                 }, 1000);
             })
             .catch((error) => {
-                console.error('Error placing order:', error.response || error);
-                if (error.response && error.response.status === 401) {
-                    localStorage.removeItem('authToken');
+                console.error('Error placing order:', error);
+                if (error.status === 401) {
+                    setUser(null);
                     handleClose();
                     navigate('/login');
                     return;
                 }
-                const serverMessage = error.response && error.response.data && error.response.data.message;
-                setAlertMessage(serverMessage || 'There was an error placing your order. Please try again.');
+                setAlertType('danger');
+                setAlertMessage(error.message || 'There was an error placing your order. Please try again.');
                 setShowAlert(true);
             })
             .finally(() => {
@@ -226,7 +231,7 @@ export default function CheckOut({ showModal, handleClose }) {
 
                         {/* Alert Message */}
                         {showAlert && (
-                            <div className={`alert ${alertMessage.includes('error') ? 'alert-danger' : 'alert-success'}`} role="alert">
+                            <div className={`alert alert-${alertType}`} role="alert">
                                 {alertMessage}
                             </div>
                         )}

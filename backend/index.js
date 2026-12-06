@@ -1,22 +1,31 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const config = require('./config');
 const connectToMongo = require('./db');
 
-const app = express();
+const { apiLimiter } = require('./middleware/rateLimit');
 
+const app = express();
+app.set('trust proxy', config.trustProxy);
+
+app.use(helmet());
 app.use(cors({
     origin: config.clientOrigins,
-    methods: ['GET', 'POST'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'authToken'],
+    credentials: true, // allow the session cookie
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type'],
 }));
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
+app.use('/api', apiLimiter);
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
 });
 
-app.use('/api', require('./routes/CreateUser'));
+app.use('/api', require('./routes/auth'));
 app.use('/api', require('./routes/DisplayData'));
 app.use('/api', require('./routes/OrderAPI'));
 

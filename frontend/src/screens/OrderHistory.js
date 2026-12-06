@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_BASE_URL } from '../config';
+import { api } from '../api';
+import { useAuth } from '../components/AuthContext';
 
 export default function OrderHistory() {
     const [orders, setOrders] = useState([]);
@@ -9,65 +9,47 @@ export default function OrderHistory() {
     const [orderMessage, setOrderMessage] = useState(null);
     const [loadingOrderId, setLoadingOrderId] = useState(null);
     const navigate = useNavigate();
+    const { user, loading, setUser } = useAuth();
 
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     const fetchOrderHistory = useCallback(async () => {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-            navigate('/login');
-            return;
-        }
-
         try {
-            const response = await axios.get(`${API_BASE_URL}/order-history`, {
-                headers: {
-                    authToken: token,
-                },
-            });
-            setOrders(response.data);
+            setOrders(await api('/order-history'));
         } catch (error) {
             console.error('Error fetching order history:', error);
-            if (error.response) {
-                setErrorMessage('Error fetching order history. Please try again later.');
-                if (error.response.status === 401) {
-                    localStorage.removeItem('authToken');
-                    navigate('/login');
-                }
-            } else {
-                setErrorMessage('Network error. Please check your connection.');
+            if (error.status === 401) {
+                setUser(null);
+                navigate('/login');
+                return;
             }
+            setErrorMessage(error.status ? 'Error fetching order history. Please try again later.' : error.message);
         }
-    }, [navigate]);
+    }, [navigate, setUser]);
 
     useEffect(() => {
-        fetchOrderHistory();
-    }, [fetchOrderHistory]);
-
-    const handleReorder = async (order) => {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
+        if (loading) return; // still checking the session
+        if (!user) {
             navigate('/login');
             return;
         }
+        fetchOrderHistory();
+    }, [loading, user, navigate, fetchOrderHistory]);
 
+    const handleReorder = async (order) => {
         setLoadingOrderId(order._id);
         setOrderMessage(null);
 
         await delay(3000);
 
         try {
-            const response = await axios.post(`${API_BASE_URL}/reorder`, {
+            const response = await api('/reorder', { method: 'POST', body: {
                 // Server re-prices items from the current menu
                 items: order.items.map(({ foodId, name, size, qty }) => ({ id: foodId, name, size, qty })),
                 address: order.address,
-            }, {
-                headers: {
-                    authToken: token,
-                },
-            });
+            } });
 
-            if (response.data.success) {
+            if (response.success) {
                 setOrderMessage({ orderId: order._id, type: 'success', message: 'Reorder successful!' });
                 // Proud :')
                 // setLoadingOrderId(null);  // Clear loading state after processing

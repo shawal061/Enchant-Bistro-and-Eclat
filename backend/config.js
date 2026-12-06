@@ -10,7 +10,10 @@ function required(name) {
     return value;
 }
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 module.exports = {
+    isProduction,
     mongoURI: required('MONGO_URI'),
     jwtSecret: required('JWT_SECRET'),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
@@ -20,4 +23,9 @@ module.exports = {
         .split(',')
         .map((origin) => origin.trim())
         .filter(Boolean),
+    // Send the session cookie only over HTTPS (on by default in production)
+    cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProduction,
+    // Number of reverse proxies in front of the app (1 on Render/Heroku), so
+    // rate limiting sees the real client IP. 0 when running locally.
+    trustProxy: Number(process.env.TRUST_PROXY) || 0,
 };

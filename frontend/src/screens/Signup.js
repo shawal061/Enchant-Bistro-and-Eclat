@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../config";
+import { api } from "../api";
+import { useAuth } from "../components/AuthContext";
 
 export default function Signup() {
   // Container Style with Gradient Background
@@ -94,25 +95,16 @@ export default function Signup() {
   });
 
   let navigate = useNavigate();
+  const { setUser } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`${API_BASE_URL}/createuser`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
-    });
-
-    const json = await response.json();
-    if (response.status === 400 && json.message) {
-      // Display specific error message from backend
-      alert(json.message);
-    } else if (!json.success) {
-      alert("Please enter valid credentials!");
-    } else {
+    try {
+      const json = await api("/createuser", { method: "POST", body: credentials });
+      setUser(json.user); // new accounts are logged in straight away
       navigate("/");
+    } catch (error) {
+      alert(error.message); // e.g. which password rule failed
     }
   };
 
@@ -188,7 +180,10 @@ export default function Signup() {
               value={credentials.password}
               onChange={onChange}
               style={inputStyle}
+              minLength={8}
+              autoComplete="new-password"
             />
+            <small className="text-muted">At least 8 characters, with a letter and a number.</small>
           </div>
           <div className="form-group">
             <label htmlFor="location" style={labelStyle}>
