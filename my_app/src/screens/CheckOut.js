@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useCart, useDispatch } from '../components/ContextReducer';
 import { useNavigate } from 'react-router-dom';
 import Spinner from 'react-bootstrap/Spinner';
+import { API_BASE_URL } from '../config';
 
 // Create default icon for marker (Leaflet requires this)
 delete L.Icon.Default.prototype._getIconUrl;
@@ -80,7 +81,7 @@ export default function CheckOut({ showModal, handleClose }) {
             .then(() => {
                 // The server identifies the user from the token and prices the
                 // items itself; we only send what was ordered and where to.
-                return axios.post('http://localhost:5000/api/save-order', {
+                return axios.post(`${API_BASE_URL}/save-order`, {
                     items: cartItems.map(({ id, name, size, qty }) => ({ id, name, size, qty })),
                     address: selectedAddress || manualAddress,
                 }, {

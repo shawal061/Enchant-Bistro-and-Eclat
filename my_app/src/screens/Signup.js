@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 export default function Signup() {
   // Container Style with Gradient Background
@@ -96,7 +97,7 @@ export default function Signup() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch("http://localhost:5000/api/createuser", {
+    const response = await fetch(`${API_BASE_URL}/createuser`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

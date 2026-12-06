@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 export default function OrderHistory() {
     const [orders, setOrders] = useState([]);
@@ -19,7 +20,7 @@ export default function OrderHistory() {
         }
 
         try {
-            const response = await axios.get('http://localhost:5000/api/order-history', {
+            const response = await axios.get(`${API_BASE_URL}/order-history`, {
                 headers: {
                     authToken: token,
                 },
@@ -56,7 +57,7 @@ export default function OrderHistory() {
         await delay(3000);
 
         try {
-            const response = await axios.post('http://localhost:5000/api/reorder', {
+            const response = await axios.post(`${API_BASE_URL}/reorder`, {
                 // Server re-prices items from the current menu
                 items: order.items.map(({ foodId, name, size, qty }) => ({ id: foodId, name, size, qty })),
                 address: order.address,
